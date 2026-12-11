@@ -1,7 +1,8 @@
 # Everything that is not the course itself.
 #
-# What ships: the notebooks, the module READMEs, the images they embed, and the
-# three files that make `uv sync` reproduce the environment. Nothing else.
+# What ships: the executed notebooks, the module READMEs, the diagrams and result
+# charts they embed, and the three files that make `uv sync` reproduce the
+# environment. Nothing else.
 
 # Environment. `.python-version` ships: uv.lock pins the packages but not the
 # interpreter, and without it a clone builds on whatever Python is newest.
@@ -41,11 +42,10 @@ Thumbs.db
 scripts/
 tests/
 Makefile
-AGENTS.md
-CLAUDE.md
 
 # Diagram sources. Only the PNG and GIF that the notebooks and READMEs
-# actually embed are tracked.
+# actually embed are tracked, plus the charts exported from executed notebooks
+# into assets/results/.
 assets/fonts/
 assets/diagrams/*.svg
 
@@ -53,6 +53,7 @@ assets/diagrams/*.svg
 # datasets, profiler traces, benchmark output, and saved plots.
 *.png
 !assets/diagrams/*.png
+!assets/results/**/*.png
 *.gif
 !assets/diagrams/*.gif
 **/scratch-*/

@@ -17,6 +17,7 @@ dependencies = [
     "nbformat>=5.10",
     "nbconvert>=7.16",
     "nbclient>=0.10",
+    "deepspeed>=0.16 ; sys_platform == 'linux'",
 ]
 
 [dependency-groups]
