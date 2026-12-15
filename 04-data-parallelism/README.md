@@ -9,6 +9,20 @@ This is data parallelism, and it is the first thing to reach for because it does
 change the model at all. It only changes how much data each GPU sees and how often the
 GPUs talk.
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | Explain what data parallelism replicates, what it splits, and why the result is still ordinary gradient descent |
+| 2 | Choose a per-GPU batch size and use gradient accumulation to go beyond it |
+| 3 | Implement gradient synchronization naively, with hooks, and with DDP |
+| 4 | Read a GPU trace to see whether communication overlapped with computation |
+| 5 | Explain why scaling efficiency falls as GPUs are added |
+| 6 | Tune DDP's bucket size and bucket view, and say what each trades |
+
 ## The idea
 
 Split the batch into one slice per GPU. Every GPU holds a complete, identical copy of
@@ -104,7 +118,13 @@ strategies that split the model itself.
 ## Notebook 1, data parallelism from scratch
 
 [`01_data_parallelism_from_scratch.ipynb`](01_data_parallelism_from_scratch.ipynb)
-writes four training scripts and benchmarks them against each other.
+benchmarks four training scripts against each other. The scripts are in
+`src/from_scratch/`, and the whole sweep is one command:
+
+```bash
+cd 04-data-parallelism/src/from_scratch
+uv run python run_benchmarks.py
+```
 
 | Mode | What it does |
 |---|---|
@@ -137,10 +157,10 @@ Speedup over one GPU, measured here on 4 GPUs:
 
 | model | parameters | 1 GPU, s per epoch | naive, 4 GPUs | interleaved, 4 GPUs | DDP, 4 GPUs |
 |---|---|---|---|---|---|
-| small | 1M | 0.04 | 0.50x | 0.50x | 0.61x |
-| medium | 8M | 0.12 | 1.29x | 1.22x | 1.43x |
-| large | 35M | 0.41 | 1.93x | 2.25x | 2.06x |
-| xlarge | 52M | 0.59 | 2.04x | 2.46x | 2.18x |
+| small | 1M | 0.04 | 0.52x | 0.49x | 0.59x |
+| medium | 8M | 0.12 | 1.28x | 1.26x | 1.35x |
+| large | 35M | 0.41 | 1.97x | 2.18x | 2.08x |
+| xlarge | 52M | 0.59 | 2.08x | 2.45x | 2.16x |
 
 ![Speedup over a single GPU](../assets/results/04-data-parallelism/01_data_parallelism_from_scratch-2.png)
 
@@ -154,7 +174,13 @@ compute per step to pay for its communication.
 ## Notebook 2, data parallelism at scale
 
 [`02_data_parallelism_at_scale.ipynb`](02_data_parallelism_at_scale.ipynb) takes the
-same four modes to every GPU on the machine and adds three levers.
+same four modes to every GPU on the machine and adds three levers. The scripts are in
+`src/at_scale/`. The sweep takes about 35 minutes on eight GPUs:
+
+```bash
+cd 04-data-parallelism/src/at_scale
+uv run python run_benchmarks.py
+```
 
 **Mixed precision.** Under `torch.autocast` the gradients are half the size, so the
 all-reduce moves half the bytes, and the math itself is faster on tensor cores.
@@ -171,13 +197,13 @@ one GPU:
 
 | GPUs | naive | interleaved | DDP | efficiency |
 |---|---|---|---|---|
-| 2 | 1.86x | 1.89x | 1.85x | 94% |
-| 4 | 3.53x | 3.67x | 3.49x | 92% |
-| 8 | 6.13x | 6.54x | 6.02x | 82% |
+| 2 | 1.87x | 1.89x | 1.85x | 94% |
+| 4 | 3.54x | 3.67x | 3.49x | 92% |
+| 8 | 6.13x | 6.56x | 6.02x | 82% |
 
 ![Scaling from one GPU to all of them](../assets/results/04-data-parallelism/02_data_parallelism_at_scale-2.png)
 
-On 8 GPUs the best mode reaches 6.5x. The efficiency column is that
+On 8 GPUs the best mode reaches 6.6x. The efficiency column is that
 speedup divided by the GPU count, and it falls as GPUs are added. That is the limit
 from the section above, measured.
 
@@ -201,7 +227,14 @@ question. Wait-free backpropagation is supposed to hide the all-reduce. Does it,
 this machine?
 
 It trains one model three ways, records every kernel the GPU ran, and draws math and
-network on the same clock.
+network on the same clock. Each way is one script in `src/overlap/`:
+
+```bash
+cd 04-data-parallelism/src/overlap
+uv run python -m torch.distributed.run --nproc_per_node 2 naive.py
+uv run python -m torch.distributed.run --nproc_per_node 2 hooks.py
+uv run python -m torch.distributed.run --nproc_per_node 2 ddp.py 25 view
+```
 
 ![Compute and network kernels, from the trace](../assets/results/04-data-parallelism/03_watching_the_overlap-1.png)
 
@@ -214,10 +247,10 @@ compute lane is broken into bursts that fall between them. The two lanes take tu
 
 | Version | ms per step |
 |---|---|
-| Waiting | 42.2 |
-| Wait-free, by hand | 34.6 |
-| Wait-free, DDP defaults | 44.6 |
-| Wait-free, DDP with `gradient_as_bucket_view=True` | 41.8 |
+| Waiting | 41.9 |
+| Wait-free, by hand | 34.4 |
+| Wait-free, DDP defaults | 45.3 |
+| Wait-free, DDP with `gradient_as_bucket_view=True` | 42.5 |
 
 By hand, the overlap saves 18% of the step. It does not save
 more because, inside one machine, NCCL moves data with a CUDA kernel that shares the
@@ -235,6 +268,53 @@ This is the worst case for bucket overhead, not a verdict on DDP. Real models ha
 small tensors, and bucketing is what keeps the number of sends manageable. The lesson is
 narrower and more useful: a trace shows whether an optimization happened, and only a
 timing shows whether it helped.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> A dataset has 4 million tokens and one GPU can process 4,000 per step. How many steps is an epoch on one GPU, and on 32 GPUs with data parallelism?</summary>
+
+1,000 steps on one GPU. On 32 GPUs each step covers 128,000 tokens, so an epoch is 32 steps, rounding up.
+
+</details>
+
+<details>
+<summary><b>2.</b> Those 32 GPUs need an effective batch of 512,000 tokens. How many gradient accumulation steps is that?</summary>
+
+Four. Each micro-step covers 128,000 tokens across the cluster, and four of them make 512,000.
+
+</details>
+
+<details>
+<summary><b>3.</b> Data parallelism does not change what the model learns. Why not?</summary>
+
+A mini-batch gradient is an average over examples. Data parallelism computes that average in pieces on different GPUs and averages the pieces. The optimizer receives the same gradient it would have from the whole batch.
+
+</details>
+
+<details>
+<summary><b>4.</b> Mixed precision made each step much faster and made scaling across GPUs worse. Explain.</summary>
+
+The compute per step shrank and the all-reduce did not shrink in proportion, so communication became a larger share of the step. Each added GPU then saves less.
+
+</details>
+
+<details>
+<summary><b>5.</b> A trace shows all-reduces inside the backward pass, and the step is no faster than the naive version. Give two reasons that can happen.</summary>
+
+The communication may share the GPU with the math, as NCCL does inside one machine, so the two take turns. Or the framework may add work of its own, as DDP does when it copies gradients into buckets.
+
+</details>
+
+<details>
+<summary><b>6.</b> Why does data parallelism stop scaling at a few dozen GPUs?</summary>
+
+Adding GPUs divides the compute per step but not the synchronization. There is less and less backward pass to overlap it with, until the network takes longer than the math.
+
+</details>
 
 ## What to remember
 

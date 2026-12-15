@@ -5,6 +5,19 @@ over, and it runs out of memory before the first optimizer step.
 
 ![Training an 8B model needs 128 GB](../assets/diagrams/memory-wall.png)
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | List the four things a training step holds in memory |
+| 2 | Derive 16 bytes per parameter for mixed-precision AdamW |
+| 3 | Say which terms depend on the model and which on the batch |
+| 4 | Read a measured memory timeline and locate the peak |
+| 5 | Explain why a measured peak is above the formula |
+
 ## What a training step keeps
 
 Training is a forward pass, a backward pass and an optimizer step, and each of them
@@ -76,6 +89,46 @@ The notebook trains in fp32, which is also 16 bytes per parameter: 4 for the wei
 4 for the gradients and 8 for Adam. For 1.24B parameters that is
 20 GB of model state. The measured peak is 44 GB. The rest is
 activations and allocator overhead.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> A 3B-parameter model is trained with AdamW in mixed precision. How much memory does the model state take, before activations?</summary>
+
+16 bytes per parameter: 3 x 16 = 48 GB. That is 6 GB of weights, 6 GB of gradients and 36 GB of optimizer state.
+
+</details>
+
+<details>
+<summary><b>2.</b> Inference on the same model needs far less memory than training. Name everything that training holds and inference does not.</summary>
+
+Gradients, the optimizer state, and activations kept for the backward pass. Inference keeps only the weights and the activations of the layer it is on.
+
+</details>
+
+<details>
+<summary><b>3.</b> Memory peaks at the end of the forward pass, not during the optimizer step. Why?</summary>
+
+Every activation has been produced and none has been released. The backward pass frees them as it goes, so by the optimizer step they are gone.
+
+</details>
+
+<details>
+<summary><b>4.</b> You double the sequence length and activation memory more than doubles. Which part of the model is responsible?</summary>
+
+Attention. Its scores compare every token with every other, so they grow with the square of the sequence length.
+
+</details>
+
+<details>
+<summary><b>5.</b> Find the flaw: "The formula says 20 GB and the profiler says 46 GB, so the formula must be missing a factor of two."</summary>
+
+The formula covers model state only. The difference is activations, which depend on batch and sequence length, plus allocator overhead. It is not a constant factor.
+
+</details>
 
 ## What to remember
 

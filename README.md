@@ -47,29 +47,67 @@ and nothing is compiled or downloaded when a notebook runs.
 The first notebook measures your own interconnect, so the numbers you compare against
 later are yours and not the ones from this machine.
 
-## How to read it
+## What is in a module
 
-Every module folder has two things.
+```text
+05-zero-and-fsdp/
+    README.md                       the tutorial: the idea, the pictures, what was measured
+    WALKTHROUGH.md                  one tiny model, worked by hand, number by number
+    01_zero_from_scratch.ipynb      a notebook, committed with its outputs
+    02_zero_with_deepspeed.ipynb
+    03_fsdp.ipynb
+    src/
+        zero/                       the scripts notebook 01 runs
+        deepspeed/                  the scripts and config files notebook 02 runs
+        fsdp/
+```
 
-**A README that is the tutorial.** It explains the idea with pictures, walks through
-what each notebook does, and shows the charts and numbers the notebooks produced on the
-reference machine. You can read a whole module without running anything.
+One more folder sits beside the modules. `coursekit/` is a small Python package that
+`uv sync` installs. Every notebook's Setup cell imports the chart style and three
+helpers from it, so none of that is repeated in a notebook.
 
-**Notebooks that are the evidence.** Each one is self-contained. It writes its own
-training scripts into a scratch folder, launches them with one process per GPU, and
-reads the results back. No notebook depends on another, so you can open any of them
-first. They are committed with their outputs, so you can also just read them.
+**The README is the tutorial.** It explains the idea with pictures, walks through every
+notebook, and shows the charts and numbers the notebooks produced on the reference
+machine. You can read a whole module without running anything.
+
+**The notebooks are the evidence.** They are committed with their outputs, so they can be
+read as they are, and each one is self-contained. No notebook depends on another. Each
+begins by restating the few ideas it leans on, so you can open any of them first.
+
+**The code is in `src/`, as ordinary Python files.** A notebook does not hide code in
+cells or write files behind your back. It prints a script with syntax colouring when you
+ask to see it, and it runs the script with a plain command line. The same command works
+in a terminal:
+
+```bash
+cd 05-zero-and-fsdp/src/zero
+uv run python -m torch.distributed.run --nproc_per_node 2 zero1.py
+```
+
+## How it teaches
+
+The course is written to be worked through, not read. It follows one rule from Socratic
+tutoring: commit to an answer before you are shown one.
 
 Every notebook has the same shape.
 
 1. **The wall.** A concrete thing that breaks. A model that will not load, eight GPUs
    that deliver five GPUs of throughput.
-2. **The mechanism, built by hand.** Point-to-point sends before collectives, a manual
-   gradient hook before DDP, twenty lines of ZeRO before DeepSpeed. You see what the
-   abstraction hides before you use it.
-3. **The measurement.** Timings and memory on real GPUs. No claimed speedups, only
+2. **Before you start.** The handful of ideas the notebook assumes, each restated in a
+   line or two.
+3. **A skill map.** What you should be able to do by the end. Rate yourself from 0 to 5
+   on each line before you begin, and again when you finish.
+4. **The mechanism, built by hand.** A manual gradient hook before DDP, twenty lines of
+   ZeRO before DeepSpeed, a column-parallel layer before PyTorch's own.
+5. **Predict first.** Before each experiment, a question to answer on paper. Then the
+   cell runs and you find out.
+6. **The measurement.** Timings and memory on real GPUs. No claimed speedups, only
    measured ones, including the ones that turn out not to be speedups.
-4. **What to remember.** The few lines worth keeping.
+7. **Check yourself.** Questions with the answers folded away, including a few that ask
+   you to find the flaw in a claim that sounds right.
+8. **What to remember.** The few lines worth keeping.
+
+Each module README ends the same way, with a set of questions across the whole module.
 
 ## The route
 
@@ -93,7 +131,7 @@ Every notebook has the same shape.
 | | Module | The wall you hit |
 |---|---|---|
 | 05 | ZeRO and FSDP | Every GPU holds an identical, redundant copy |
-| 06 | Tensor and sequence parallelism | One layer does not fit on one GPU |
+| 06 | Tensor parallelism | One layer does not fit on one GPU |
 | 07 | Context parallelism | Attention is quadratic in sequence length |
 | 08 | Pipeline parallelism | The model is deeper than one node |
 | 09 | Mixture of experts | You want more parameters, not more FLOPs |
@@ -116,7 +154,8 @@ Start at `00-setup`.
 
 API details and definitions follow the official documentation for
 [PyTorch distributed](https://docs.pytorch.org/docs/stable/distributed.html),
-[FSDP](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html) and
+[FSDP](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html),
+[PyTorch tensor parallelism](https://docs.pytorch.org/docs/stable/distributed.tensor.parallel.html) and
 [DeepSpeed ZeRO](https://deepspeed.readthedocs.io/en/latest/zero3.html).
 
 ## License

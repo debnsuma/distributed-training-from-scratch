@@ -6,6 +6,19 @@ do not.
 
 ![Activations grow with the square of context](../assets/diagrams/recompute.png)
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | Explain why activations can be recomputed and nothing else can |
+| 2 | Work out the compute cost of full recomputation |
+| 3 | Say why selective recomputation targets attention |
+| 4 | Explain how gradient accumulation separates batch size from activation memory |
+| 5 | Choose between the two for a given memory problem |
+
 ## Activation recomputation
 
 Activations are kept through the forward pass because the backward pass needs them. But
@@ -72,6 +85,46 @@ same summed gradient it would have seen from the full batch.
 On several GPUs it has a second effect. Gradients only need to be synchronized when the
 optimizer is about to step, so accumulating over four micro-batches means a quarter as
 many synchronizations.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> Full recomputation adds about 33% to a step's compute. Where does that number come from?</summary>
+
+A step is a forward pass plus a backward pass worth about two forwards: three units. Recomputing every layer adds one more forward, one unit on three.
+
+</details>
+
+<details>
+<summary><b>2.</b> Selective recomputation of attention gets most of the memory back for much less than 33%. Why is that possible?</summary>
+
+Attention's scores are the largest activations at long sequence lengths, because they grow with the square of the length, while computing them is a modest share of the layer's FLOPs.
+
+</details>
+
+<details>
+<summary><b>3.</b> You want an effective batch of 64 and only a batch of 16 fits. How many micro-batches do you accumulate, and how much activation memory does it take?</summary>
+
+Four micro-batches of 16. Peak activation memory is that of one micro-batch, because each is released by its own backward pass before the next begins.
+
+</details>
+
+<details>
+<summary><b>4.</b> Recomputation and accumulation both reduce activation memory. What does each one cost?</summary>
+
+Recomputation costs compute: layers are run forward twice. Accumulation costs wall-clock time per optimizer step, because the micro-batches run one after another.
+
+</details>
+
+<details>
+<summary><b>5.</b> The model state alone is larger than the GPU. Which of the two techniques helps?</summary>
+
+Neither. Both act on activations. Model state that does not fit has to be spread across more than one GPU.
+
+</details>
 
 ## What to remember
 

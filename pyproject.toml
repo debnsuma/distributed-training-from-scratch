@@ -20,6 +20,14 @@ dependencies = [
     "deepspeed>=0.16 ; sys_platform == 'linux'",
 ]
 
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# The one importable package: what every notebook's Setup cell starts from.
+[tool.hatch.build.targets.wheel]
+packages = ["coursekit"]
+
 [dependency-groups]
 dev = [
     "ruff>=0.6",
@@ -28,9 +36,9 @@ dev = [
 
 [tool.ruff]
 line-length = 100
-# Notebooks carry %%writefile cells, where the body is a script rather than
-# part of the notebook's own scope, so ruff's name resolution does not apply.
-extend-exclude = ["*.ipynb", "**/scratch-*"]
+# Notebooks are generated and each module's src/ is written by the builders.
+# Lint the builders, not their output.
+extend-exclude = ["*.ipynb", "[0-9][0-9]-*/src"]
 
 [tool.ruff.lint]
 # Pin the rule set so a ruff upgrade cannot fail the build on new defaults.
@@ -41,3 +49,6 @@ select = ["E4", "E7", "E9", "F", "I"]
 # sibling modules, which is exactly what E402 complains about.
 "scripts/diagrams/*.py" = ["E402"]
 "scripts/build_authored_notebooks.py" = ["E402"]
+# Course scripts are written to be read top to bottom by a learner: a shared
+# module is star-imported and small helpers are one-line lambdas.
+"scripts/sources/**/*.py" = ["F403", "F405", "E731", "E402"]

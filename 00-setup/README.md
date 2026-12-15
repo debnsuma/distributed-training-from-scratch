@@ -6,6 +6,18 @@ compute?
 
 ![Not every link runs at the same speed](../assets/diagrams/interconnect.png)
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | Read a topology matrix and say which GPUs share a fast link |
+| 2 | Measure GPU to GPU and GPU to host bandwidth yourself |
+| 3 | Measure a GPU's compute throughput in fp32 and bf16 |
+| 4 | Combine the two into the ratio that decides whether communication can be hidden |
+
 ## Why measure first
 
 Every technique in this course moves data between GPUs. Gradients are summed across
@@ -45,19 +57,52 @@ On 8x A100-SXM4-80GB:
 
 | Path | Measured |
 |---|---|
-| GPU to GPU, over NVLink | 271 GB/s |
+| GPU to GPU, over NVLink | 274 GB/s |
 | Host to GPU | 23 GB/s |
 | GPU to host | 9 GB/s |
 | Matmul, fp32 | 19 TFLOP/s |
-| Matmul, bf16 | 267 TFLOP/s |
+| Matmul, bf16 | 265 TFLOP/s |
 
 The GPU to GPU path is 12 times faster than the path through the host.
 That one ratio is why moving a tensor to the CPU inside a training loop is so
 expensive, and why a strategy that talks constantly is kept on the fast link.
 
 In the time it takes to send one gigabyte to a neighbouring GPU, this machine can do
-about 983 TFLOP of bf16 math. Communication is only free when there
+about 967 TFLOP of bf16 math. Communication is only free when there
 is that much computation to run alongside it.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> You are handed a new machine with eight GPUs. What three numbers do you measure before planning a distributed training run, and what does each one limit?</summary>
+
+GPU to GPU bandwidth limits anything that moves state between GPUs. GPU to host bandwidth limits anything that offloads to CPU memory. Compute throughput is how much math there is to run alongside communication.
+
+</details>
+
+<details>
+<summary><b>2.</b> Two GPU pairs in one machine show `NV12` and `PHB` in the topology matrix. You have one technique that communicates on every layer and one that communicates once per step. Which goes on which pair?</summary>
+
+The one that communicates on every layer goes on the `NV12` pair, the direct link. The once-per-step technique can tolerate the slower path through the host bridge.
+
+</details>
+
+<details>
+<summary><b>3.</b> A colleague quotes the link's specified bandwidth. Why is that not enough?</summary>
+
+A specification says what the link can do in ideal conditions. A timed copy includes driver overhead and contention and tells you what your code will actually get.
+
+</details>
+
+<details>
+<summary><b>4.</b> The measured bf16 matmul rate is many times the fp32 rate on this GPU. What does that do to the compute-to-bandwidth ratio when you switch to bf16?</summary>
+
+It raises it. The GPU does far more math in the time one gigabyte is on the wire, so a given amount of communication is a larger share of a step.
+
+</details>
 
 ## What to remember
 

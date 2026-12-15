@@ -9,6 +9,21 @@ redundant.
 ZeRO, the Zero Redundancy Optimizer, removes those copies. This module builds it by
 hand, then uses the two libraries that ship it: DeepSpeed, and PyTorch's own FSDP.
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | Explain the redundancy in data parallelism that ZeRO removes |
+| 2 | Say what each ZeRO stage shards and what it leaves replicated |
+| 3 | Write the three stages with reduce-scatter and all-gather |
+| 4 | Work out bytes per GPU and network passes per step for any stage |
+| 5 | Run each stage with DeepSpeed from a config file and read its settings |
+| 6 | Apply FSDP to a model and choose its units |
+| 7 | Choose a stage for a given model and cluster |
+
 ## What data parallelism wastes
 
 Training in mixed precision with Adam costs 16 bytes per parameter.
@@ -40,6 +55,8 @@ Between those moments there is no reason for every GPU to keep its own full copy
 the state is partitioned, or **sharded**. With `N` GPUs, each one permanently stores
 about `1/N` of a state. When the full version is needed, the GPUs rebuild it over the
 network, use it, and discard it.
+
+![Sharding cuts every tensor into one piece per GPU](../assets/diagrams/zero-partition.png)
 
 One thing does not change. Every GPU still runs the forward and backward pass over the
 entire model on its own slice of data. ZeRO does not divide the computation. It only
@@ -160,11 +177,32 @@ them again.
 
 ## Notebook 1, ZeRO from scratch
 
-[`01_zero_from_scratch.ipynb`](01_zero_from_scratch.ipynb) trains a transformer with
-exactly 260 parameters four ways, on real GPUs, with the collectives from
-`torch.distributed`.
+[`01_zero_from_scratch.ipynb`](01_zero_from_scratch.ipynb) builds every stage by hand.
+The scripts are in `src/zero/`, and each stage is one short file you can run directly:
 
-The baseline loop is the starting point:
+```bash
+cd 05-zero-and-fsdp/src/zero
+uv run python -m torch.distributed.run --nproc_per_node 2 primitives.py
+uv run python -m torch.distributed.run --nproc_per_node 2 zero1.py
+```
+
+### The collectives, on eight numbers
+
+It starts with `primitives.py`, which runs the collectives on vectors small enough to
+check in your head. Rank 0 holds `[1, 2, 3, 4]` and rank 1 holds `[10, 20, 30, 40]`.
+
+| After | Rank 0 holds | Rank 1 holds |
+|---|---|---|
+| all-reduce | `[11, 22, 33, 44]` | `[11, 22, 33, 44]` |
+| reduce-scatter | `[11, 22]` | `[33, 44]` |
+| all-gather of those | `[11, 22, 33, 44]` | `[11, 22, 33, 44]` |
+
+The last two rows together are the first one. That is the identity ZeRO is built on.
+
+### Four training loops
+
+Then a transformer with exactly 260 parameters, trained four ways. The baseline loop is
+the starting point:
 
 ```python
 for name, p in model.named_parameters():
@@ -187,8 +225,47 @@ ZeRO-2 moves the reduce-scatter into a gradient hook, so it fires during the bac
 pass and the full gradient is dropped at once. ZeRO-3 keeps the weights sharded and
 wraps every unit in a gather and a flush.
 
-What one GPU held, measured on two ranks, counting 2 bytes per weight and gradient and
-4 bytes per optimizer tensor:
+### One step, in numbers
+
+`one_step.py` follows one tensor, the 4 by 4 query projection, through a ZeRO-1 step on
+two GPUs. These are the values it printed.
+
+The two ranks see different data, so they compute different gradients:
+
+```text
+rank 0
+    [ -0.0100,  -0.0190,   0.0147,   0.0143]
+    [  0.0103,   0.0055,  -0.0121,  -0.0038]
+    [ -0.0007,  -0.0067,  -0.0027,   0.0100]
+    [ -0.0091,  -0.0074,   0.0123,   0.0042]
+rank 1
+    [  0.0013,   0.0048,   0.0111,  -0.0171]
+    [ -0.0024,   0.0071,  -0.0039,  -0.0008]
+    [ -0.0053,   0.0078,  -0.0136,   0.0111]
+    [  0.0013,  -0.0066,  -0.0007,   0.0060]
+```
+
+The reduce-scatter averages them and gives each rank half of the result. Rank 0 receives
+the top two rows, rank 1 the bottom two. No rank ever holds the whole average:
+
+```text
+rank 0: [-0.0044, -0.0071, 0.0129, -0.0014, 0.004, 0.0063, -0.008, -0.0023]
+rank 1: [-0.003, 0.0005, -0.0081, 0.0106, -0.0039, -0.007, 0.0058, 0.0051]
+```
+
+Each rank runs Adam on its own eight weights. For rank 0's first weight the gradient is
+-0.0044, and the weight moves from -0.3241 to
+-0.3141. On the first step Adam moves every weight by almost exactly the
+learning rate, 0.01, against the sign of its gradient.
+
+The all-gather then hands both updated halves to both ranks, and the matrix is whole and
+identical everywhere again. [`WALKTHROUGH.md`](WALKTHROUGH.md) works through all three
+stages this way.
+
+### What each stage held
+
+Measured on two ranks, counting 2 bytes per weight and gradient and 4 bytes per
+optimizer tensor:
 
 | stage | weights | gradients | optimizer | bytes per GPU | passes over the network |
 |---|---|---|---|---|---|
@@ -209,47 +286,154 @@ where the numbers are stored. It does not change the numbers.
 ## Notebook 2, ZeRO with DeepSpeed
 
 [`02_zero_with_deepspeed.ipynb`](02_zero_with_deepspeed.ipynb) uses the library ZeRO
-shipped in. The stage is one integer in a config dictionary, and the training loop does
-not change between stages.
+shipped in.
+
+### Three calls change
+
+`deepspeed.initialize` wraps the model and returns an engine, and the loop talks to the
+engine:
+
+| Plain PyTorch | DeepSpeed |
+|---|---|
+| `loss = model(x)` | `loss = engine(x)` |
+| `loss.backward()` | `engine.backward(loss)` |
+| `optimizer.step()` | `engine.step()` |
 
 ```python
-config = {
-    "train_micro_batch_size_per_gpu": BATCH,
-    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4, "torch_adam": True}},
-    "bf16": {"enabled": True},
-    "zero_optimization": {"stage": STAGE},
-}
-engine, *_ = deepspeed.initialize(model=model, model_parameters=model.parameters(), config=config)
+parser = deepspeed.add_config_arguments(parser)      # adds --deepspeed_config
+args = parser.parse_args()
+engine, *_ = deepspeed.initialize(args=args, model=model, model_parameters=model.parameters())
 
 loss = engine(tokens)
 engine.backward(loss)
 engine.step()
 ```
 
-A 1.04B-parameter GPT on 8 GPUs, measured:
+### The config file is the experiment
 
-| stage | peak GB per GPU | memory saved | ms per step |
-|---|---|---|---|
-| Stage 0 | 23.3 | 0% | 175 |
-| Stage 1 | 6.3 | 73% | 88 |
-| Stage 2 | 5.9 | 75% | 92 |
-| Stage 3 | 5.2 | 78% | 239 |
+Everything else lives in a JSON file. `src/deepspeed/configs/` has six, identical apart
+from the `zero_optimization` block. This is `zero3.json` in full:
+
+```json
+{
+  "train_micro_batch_size_per_gpu": 4,
+  "gradient_accumulation_steps": 1,
+  "optimizer": {
+    "type": "AdamW",
+    "params": {
+      "lr": 0.0001,
+      "torch_adam": true
+    }
+  },
+  "bf16": {
+    "enabled": true
+  },
+  "steps_per_print": 1000000,
+  "zero_optimization": {
+    "stage": 3,
+    "stage3_max_live_parameters": 100000000.0,
+    "stage3_gather_16bit_weights_on_model_save": true
+  }
+}
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `stage` | 0 | 0 is plain data parallelism. 1 shards optimizer state, 2 adds gradients, 3 adds weights. |
+| `overlap_comm` | false | Overlap the reduction of gradients with the backward pass. It keeps extra buffers, so it costs memory. |
+| `contiguous_gradients` | true | Copy gradients into one contiguous buffer as they are produced, to avoid fragmentation. |
+| `reduce_bucket_size` | 5e8 | Elements reduced in one collective. Smaller buckets use less memory and send more often. |
+| `allgather_bucket_size` | 5e8 | The same limit for the all-gather after the optimizer step. |
+| `stage3_max_live_parameters` | 1e9 | Stage 3 only. How many gathered parameters may stay resident before they are released. |
+| `stage3_prefetch_bucket_size` | 5e7 | Stage 3 only. The buffer used to fetch upcoming layers ahead of time. |
+| `stage3_param_persistence_threshold` | 1e5 | Stage 3 only. Tensors smaller than this are not sharded. |
+
+`"torch_adam": true` tells DeepSpeed to use PyTorch's own Adam. Its default is a fused
+Adam that compiles a C++ extension the first time it runs.
+
+### Running it
+
+One command per configuration. Change the file name to change the experiment:
+
+```bash
+cd 05-zero-and-fsdp/src/deepspeed
+uv run python -m torch.distributed.run --nproc_per_node 8 train.py --deepspeed_config configs/zero0.json
+uv run python -m torch.distributed.run --nproc_per_node 8 train.py --deepspeed_config configs/zero1.json
+uv run python -m torch.distributed.run --nproc_per_node 8 train.py --deepspeed_config configs/zero2.json
+uv run python -m torch.distributed.run --nproc_per_node 8 train.py --deepspeed_config configs/zero3.json
+uv run python compare.py
+```
+
+Set `--nproc_per_node` to the number of GPUs you have. `compare.py` prints the finished
+runs as one table.
+
+DeepSpeed ships its own launcher, which does the same thing on one machine and is what
+you would use across several:
+
+```bash
+uv run deepspeed --num_gpus 8 train.py --deepspeed_config configs/zero2.json
+```
+
+`train.py` takes two more flags. `--steps` sets the length of the run, and `--save`
+names a folder to write the trained weights to:
+
+```bash
+uv run deepspeed --num_gpus 8 train.py --deepspeed_config configs/zero2.json --steps 300 --save trained
+uv run python generate.py trained
+```
+
+### What it measured
+
+A 1.04B-parameter GPT on 8 GPUs:
+
+| config | peak GB per GPU | memory saved | ms per step | tokens per second |
+|---|---|---|---|---|
+| `zero0.json` | 23.3 | 0% | 175 | 46,569 |
+| `zero1.json` | 6.3 | 73% | 89 | 92,182 |
+| `zero2.json` | 5.9 | 75% | 99 | 82,061 |
+| `zero2_overlap.json` | 6.9 | 71% | 91 | 90,143 |
+| `zero3.json` | 5.2 | 78% | 242 | 33,763 |
+| `zero3_defaults.json` | 6.2 | 73% | 214 | 38,209 |
 
 ![Memory, step time and loss for each stage](../assets/results/05-zero-and-fsdp/02_zero_with_deepspeed-1.png)
 
 - **Stage 0 to stage 1** is the big drop. The optimizer state was most of the memory.
-- **Stage 1 to stage 2** saves a little more and costs nothing in step time.
-- **Stage 3** holds the least and is 2.6x slower per step than stage 2. That is
+- **Stage 1 to stage 2** saves a little more. The two send the same volume, and their
+  step times stay within a few percent of each other.
+- **Stage 3** holds the least and is 2.4x slower per step than stage 2. That is
   the extra gathers, in milliseconds.
 
 Stages 1 and 2 are also faster than stage 0 here. In stage 0 every GPU runs the
 optimizer over the whole model. Sharded, each one updates only its own slice.
 
-The loss curves track each other across all four.
+The loss curves track each other across all of them.
 
-Stage 3 needs one setting to do its job. `stage3_max_live_parameters` caps how many
-gathered parameters may be alive at once. At its default of one billion, DeepSpeed would
-keep this whole model gathered and save nothing.
+The last two rows change one setting each.
+
+- **`zero2_overlap`** turns on `overlap_comm`. It holds extra buffers to do the
+  overlap, so peak memory goes up. Compare its step time with `zero2` to see whether it
+  bought anything on this interconnect.
+- **`zero3_defaults`** sets the stage to 3 and nothing else. The default
+  `stage3_max_live_parameters` is one billion, and this model has about a billion
+  parameters, so DeepSpeed is allowed to keep the whole model gathered. It uses more
+  memory than stage 2. `zero3.json` caps it at 1e8, which forces layers to be released.
+
+### Train it, save it, use it
+
+The notebook then trains to the end under stage 2 and saves the weights. Over
+300 steps the loss goes from 9.18 to
+0.0016.
+
+![Loss over the full run](../assets/results/05-zero-and-fsdp/02_zero_with_deepspeed-2.png)
+
+`generate.py` loads the saved weights on a single GPU with plain PyTorch and asks the
+model to continue counting sequences. Before training it gets none of the twelve next
+tokens right. After, it gets them, including a prompt that has to wrap around the end of
+the vocabulary. A model trained under ZeRO is an ordinary model.
+
+Saving differs under stage 3, where no GPU holds the whole model. `train.py` calls
+`engine.save_16bit_model`, which gathers the shards from every rank, and the config has
+to set `stage3_gather_16bit_weights_on_model_save`.
 
 ## Notebook 3, FSDP
 
@@ -273,13 +457,29 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)
 There is no engine. The optimizer is an ordinary `AdamW`. It is handed sharded
 parameters, so its momentum and variance come out sharded too.
 
-The same GPT on 8 GPUs:
+```bash
+cd 05-zero-and-fsdp/src/fsdp
+uv run python -m torch.distributed.run --nproc_per_node 8 shards.py
+uv run python -m torch.distributed.run --nproc_per_node 8 train.py fsdp
+```
+
+### What a sharded parameter is
+
+`shards.py` applies `fully_shard` to a model small enough to print. Every tensor is cut
+along its first dimension and each rank keeps one piece. On 8 ranks, an
+embedding table of shape `(8192, 64)` is stored on rank 0 as
+`(1024, 64)`. The parameter still reports its full shape, and
+`to_local()` returns the piece that lives on this GPU.
+
+### Training with it
+
+The same 1B GPT on 8 GPUs:
 
 | mode | weights stored per GPU | peak GB per GPU | ms per step |
 |---|---|---|---|
 | DDP | 1041M | 23.3 | 150 |
-| FSDP | 130M | 5.4 | 112 |
-| FSDP, keep after forward | 130M | 8.9 | 93 |
+| FSDP | 130M | 5.4 | 110 |
+| FSDP, keep after forward | 130M | 8.9 | 89 |
 
 ![Memory, step time and loss under DDP and FSDP](../assets/results/05-zero-and-fsdp/03_fsdp-1.png)
 
@@ -307,6 +507,60 @@ Memory freed by ZeRO can be spent on a larger batch per GPU, which can shorten t
 But a larger batch also means more compute per step, and ZeRO-3 adds communication on
 top. Whether the trade is worth it depends on the model, the batch and the wire, so it
 is something to measure.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> A 4B-parameter model uses 2 bytes per parameter for weights, 2 for gradients and 6 for optimizer state, on 8 GPUs. How much model state does each GPU hold with no ZeRO, and with each of the three stages?</summary>
+
+No ZeRO: 4 x (2 + 2 + 6) = 40 GB. ZeRO-1: 4 x (2 + 2 + 6/8) = 19 GB. ZeRO-2: 4 x (2 + (2 + 6)/8) = 12 GB. ZeRO-3: 4 x (2 + 2 + 6)/8 = 5 GB.
+
+</details>
+
+<details>
+<summary><b>2.</b> ZeRO-2 saves more memory than ZeRO-1 with exactly the same communication. What is it doing differently?</summary>
+
+It frees each gradient as soon as it has been reduce-scattered, keeping only the slice it owns. ZeRO-1 held the full gradient until the backward pass was over.
+
+</details>
+
+<details>
+<summary><b>3.</b> ZeRO-3 is the only stage that changes the forward pass. Why?</summary>
+
+It is the only stage that shards the weights. A layer cannot run on a shard, so its full weights are all-gathered before it runs and freed afterwards.
+
+</details>
+
+<details>
+<summary><b>4.</b> An 80 GB GPU has 40 GB of model state without ZeRO and 5 GB with ZeRO-3. Each input needs 0.8 GB of activations. What is the largest batch in each case?</summary>
+
+Without ZeRO, 40 GB is left for activations: 50 inputs. With ZeRO-3, 75 GB is left: 93 inputs.
+
+</details>
+
+<details>
+<summary><b>5.</b> In that example a step takes 19 ms without ZeRO and 73 ms with ZeRO-3. Does the larger batch make ZeRO-3 better for throughput?</summary>
+
+No. 50 inputs in 19 ms is about 2.6 inputs per ms. 93 inputs in 73 ms is about 1.3. The extra communication costs more than the larger batch gains. ZeRO-3 is for when the model does not fit, not for speed.
+
+</details>
+
+<details>
+<summary><b>6.</b> With FSDP, what decides peak memory, and what would happen if the whole model were one unit?</summary>
+
+A GPU's own shard plus the largest unit it has to gather. With the whole model as one unit, the whole model is gathered at once and nothing is saved.
+
+</details>
+
+<details>
+<summary><b>7.</b> DeepSpeed stage 3 on a small model used more memory than stage 2. What setting is the likely cause?</summary>
+
+`stage3_max_live_parameters`. Its default allows a billion gathered parameters to stay resident, which can be the entire model.
+
+</details>
 
 ## What to remember
 

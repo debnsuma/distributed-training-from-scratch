@@ -12,6 +12,18 @@ and back is no better, because that one GPU becomes the bottleneck.
 A collective is the answer. It is one operation that every process takes part in, with
 the communication arranged so that no process is overloaded.
 
+## Skill map
+
+What this module teaches, one line per skill. Rate yourself on each before you
+start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+
+| | By the end you can |
+|---|---|
+| 1 | Describe each of the six collectives by what a rank starts and ends with |
+| 2 | Explain why a ring scales where a central rank does not |
+| 3 | State and verify `all-reduce = reduce-scatter + all-gather` |
+| 4 | Derive what each rank sends in a ring all-reduce |
+
 ## Six operations
 
 ![Six operations, four ranks](../assets/diagrams/collectives-grid.png)
@@ -71,7 +83,14 @@ latency does not stay flat.
 ## The notebook
 
 [`01_collectives_from_scratch.ipynb`](01_collectives_from_scratch.ipynb) runs all six
-on real GPUs with `torch.distributed`, four ranks at a time.
+on real GPUs with `torch.distributed`, four ranks at a time. The two scripts are in
+`src/collectives/`:
+
+```bash
+cd 03-collectives/src/collectives
+uv run python -m torch.distributed.run --nproc_per_node 4 collectives_demo.py
+uv run python -m torch.distributed.run --nproc_per_node 4 allreduce_identity.py
+```
 
 1. **All six, live.** Each rank starts with a tensor filled with its own rank number,
    so the result of every collective can be read off the printout.
@@ -79,6 +98,46 @@ on real GPUs with `torch.distributed`, four ranks at a time.
    reduce-scattered and then all-gathered. The two results are compared bit for bit on
    every rank, and the notebook fails if they differ.
 3. **The cost table**, with the ring animation next to the formula it explains.
+
+## Test yourself
+
+Answer each one out loud or on paper before you open it. A question you cannot
+answer points at the section to read again.
+
+<details>
+<summary><b>1.</b> Eight ranks each hold a gradient. Which collective leaves every rank with the sum, which leaves every rank with one eighth of the sum, and which turns the second situation into the first?</summary>
+
+All-reduce leaves every rank with the sum. Reduce-scatter leaves each with one eighth of it. All-gather, applied to those pieces, gives every rank the whole sum.
+
+</details>
+
+<details>
+<summary><b>2.</b> With a ring, each rank sends `2(N-1)/N` times the buffer for an all-reduce. What does it send for a reduce-scatter alone?</summary>
+
+`(N-1)/N` times the buffer. A reduce-scatter is the first of the two passes around the ring.
+
+</details>
+
+<details>
+<summary><b>3.</b> Sending everything to rank 0 and back gives the right answer. What exactly goes wrong as ranks are added?</summary>
+
+Rank 0's link has to carry every other rank's buffer in and the result back out, so the load on one link grows with the number of ranks while the others wait.
+
+</details>
+
+<details>
+<summary><b>4.</b> A scheme only needs each rank to end up with its own slice of a sum. How much communication does it save compared with an all-reduce?</summary>
+
+Half. It can stop after the reduce-scatter and skip the all-gather.
+
+</details>
+
+<details>
+<summary><b>5.</b> The identity check in the notebook uses integer tensors. Why does that matter?</summary>
+
+Integer addition is exact, so the two results can be compared bit for bit. With floats, a different order of additions can differ in the last bits and the check would need a tolerance.
+
+</details>
 
 ## What to remember
 
