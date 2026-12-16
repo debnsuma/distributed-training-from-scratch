@@ -1,6 +1,6 @@
 # Collectives
 
-> **In plain words:** A collective is a group move, like a class passing papers along a row so that everybody ends up with the total. Every later technique is built from these moves.
+![In plain words: A collective is a group move, like a class passing papers along a row so that everybody ends up with the total. Every later technique is built from these moves.](../assets/callouts/03-collectives-plain-words.svg)
 
 Eight GPUs each hold a gradient. Before the optimizer can step, every one of them needs
 the sum of all eight.

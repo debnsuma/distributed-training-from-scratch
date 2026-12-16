@@ -1,6 +1,6 @@
 # ZeRO and FSDP
 
-> **In plain words:** Eight students each carry the whole textbook. ZeRO tears it into eight parts, one each, and they pass a chapter around only when somebody needs to read it.
+![In plain words: Eight students each carry the whole textbook. ZeRO tears it into eight parts, one each, and they pass a chapter around only when somebody needs to read it.](../assets/callouts/05-zero-and-fsdp-plain-words.svg)
 
 Data parallelism puts a complete copy of everything on every GPU. With eight GPUs that
 is eight identical sets of weights and eight identical optimizers. Seven of them are

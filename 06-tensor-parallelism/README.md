@@ -1,6 +1,6 @@
 # Tensor parallelism
 
-> **In plain words:** Cut every big table of numbers in the model into strips, one strip per GPU. Each GPU does its share of every multiplication and they add the shares together.
+![In plain words: Cut every big table of numbers in the model into strips, one strip per GPU. Each GPU does its share of every multiplication and they add the shares together.](../assets/callouts/06-tensor-parallelism-plain-words.svg)
 
 Sharding a model's state across GPUs gets the weights to fit. It leaves one limit in
 place: a layer still has to exist in full, on one GPU, while it runs, and so do the

@@ -1,6 +1,6 @@
 # Sequence parallelism from scratch
 
-> **In plain words:** Between the big layers, each GPU only needs its own share of the words in the sentence. So hand out the words, and bring them back together only for the big layers.
+![In plain words: Between the big layers, each GPU only needs its own share of the words in the sentence. So hand out the words, and bring them back together only for the big layers.](../assets/callouts/07-sequence-parallelism-plain-words.svg)
 
 Tensor parallelism cuts every large weight matrix into one slice per GPU. Split a model
 across four GPUs that way and you might expect each to need a quarter of the memory.

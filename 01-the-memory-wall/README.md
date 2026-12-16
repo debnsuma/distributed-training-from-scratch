@@ -1,6 +1,6 @@
 # The memory wall
 
-> **In plain words:** Training does not just store the model. For every number in the model it also keeps a gradient and the optimizer's notes, plus the scratch work of every layer.
+![In plain words: Training does not just store the model. For every number in the model it also keeps a gradient and the optimizer's notes, plus the scratch work of every layer.](../assets/callouts/01-the-memory-wall-plain-words.svg)
 
 An A100 has 80 GB. Llama-3 8B is 16 GB of weights in bf16. It should fit five times
 over, and it runs out of memory before the first optimizer step.

@@ -1,6 +1,6 @@
 # Data parallelism
 
-> **In plain words:** Give every GPU a full copy of the model and a different slice of the data. After each step they average what they learned. Simple, and the network decides how well it scales.
+![In plain words: Give every GPU a full copy of the model and a different slice of the data. After each step they average what they learned. Simple, and the network decides how well it scales.](../assets/callouts/04-data-parallelism-plain-words.svg)
 
 The model fits on one GPU. You have eight. The most natural thing to do is put a copy
 on each, give each a different slice of the batch, and combine what they learn.

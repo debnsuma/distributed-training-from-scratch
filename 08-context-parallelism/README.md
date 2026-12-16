@@ -1,6 +1,6 @@
 # Context parallelism from scratch
 
-> **In plain words:** Split the long text itself across GPUs. Every word still has to look at every other word, so the GPUs pass their pieces around a circle until each has seen them all.
+![In plain words: Split the long text itself across GPUs. Every word still has to look at every other word, so the GPUs pass their pieces around a circle until each has seen them all.](../assets/callouts/08-context-parallelism-plain-words.svg)
 
 A model is asked to read something long: a whole codebase, or a book. Say 65,536 tokens.
 The weights fit on the GPU with room to spare. The job still runs out of memory, and it

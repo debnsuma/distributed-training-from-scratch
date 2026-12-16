@@ -1,6 +1,6 @@
 # Meet your cluster
 
-> **In plain words:** Before a road trip you check the car. Here you check the machine: how many GPUs, how they are wired together, and how fast data moves between them.
+![In plain words: Before a road trip you check the car. Here you check the machine: how many GPUs, how they are wired together, and how fast data moves between them.](../assets/callouts/00-setup-plain-words.svg)
 
 Before any parallelism strategy, one question decides which of them will work on your
 machine: how fast can the GPUs talk to each other, compared with how fast they can

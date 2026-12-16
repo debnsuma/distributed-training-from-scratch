@@ -1,6 +1,6 @@
 # Recompute and accumulate
 
-> **In plain words:** Two trades. Throw scratch work away and redo it when needed, paying time for memory. Or feed the model small bites and add up the lessons before changing anything.
+![In plain words: Two trades. Throw scratch work away and redo it when needed, paying time for memory. Or feed the model small bites and add up the lessons before changing anything.](../assets/callouts/02-recompute-and-accumulate-plain-words.svg)
 
 The model state fits. The activations do not. You have already cut the batch size to
 one. There are two things left to try, and both trade something you have for memory you
