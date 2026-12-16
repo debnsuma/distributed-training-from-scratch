@@ -1,9 +1,11 @@
 # The memory wall
 
+> **In plain words:** Training does not just store the model. For every number in the model it also keeps a gradient and the optimizer's notes, plus the scratch work of every layer.
+
 An A100 has 80 GB. Llama-3 8B is 16 GB of weights in bf16. It should fit five times
 over, and it runs out of memory before the first optimizer step.
 
-![Training an 8B model needs 128 GB](../assets/diagrams/memory-wall.png)
+![Training an 8B model needs 128 GB](../assets/diagrams/memory-wall.svg)
 
 ## Skill map
 
@@ -23,7 +25,7 @@ start and again at the end: `0` never heard of it, `3` can do it with this page 
 Training is a forward pass, a backward pass and an optimizer step, and each of them
 leaves something in memory.
 
-![One training step holds three kinds of memory](../assets/diagrams/training-step.png)
+![One training step holds three kinds of memory](../assets/diagrams/training-step.svg)
 
 - The **forward pass** produces activations. They cannot be freed, because the backward
   pass needs every one of them to compute gradients. This is why training needs more
@@ -52,8 +54,56 @@ These terms depend on the parameter count and nothing else. Batch size does not 
 them. Sequence length does not change them. The only way to make them smaller on one
 GPU is a smaller model.
 
+The same multiplication for four model sizes. The last column is for a setup that also
+keeps a full-precision buffer to add gradients up in, which costs four more bytes per
+parameter.
+
+| Parameters | At 16 bytes each | At 20 bytes each |
+|---|---|---|
+| 1 billion | 16 GB | 20 GB |
+| 7 billion | 112 GB | 140 GB |
+| 70 billion | 1,120 GB | 1,400 GB |
+| 405 billion | 6,480 GB | 8,100 GB |
+
+Three released models, for scale:
+
+| Model | Kind | Parameters | Model state at 16 bytes | 80 GB cards for the state alone |
+|---|---|---|---|---|
+| Llama 3.1 405B | dense | 405B | 6.5 TB | 81 |
+| GLM-4.6 | mixture of experts | 357B | 5.7 TB | 71 |
+| DeepSeek-V3 | mixture of experts | 671B | 10.7 TB | 134 |
+
+A mixture-of-experts model sends each token through only a few of its many small
+feed-forward networks, so DeepSeek-V3 uses about 37B of its 671B parameters per token.
+That makes it cheaper to compute. It does not make it cheaper to hold: every parameter
+still needs its weights, gradient and optimizer state. Memory follows the total.
+
 Activations are the opposite. They grow with batch size and sequence length, and the
 attention scores grow with the square of the sequence length.
+
+### Counting the activations of one attention layer
+
+Write `b` for the batch size, `s` for the number of tokens, `h` for the hidden size.
+Count what one attention layer leaves in memory, at two bytes per value.
+
+| Tensor | Values | Bytes |
+|---|---|---|
+| The input, the queries, keys and values, and the output | 5 tensors of `b x s x h` | `10 b s h` |
+| The score table and the attention weights made from it | 2 tensors of `b x heads x s x s` | `4 heads b s^2` |
+| A dropout mask, one byte per value | `b x s x h` | `b s h` |
+| **Total** | | **`11 b s h + 4 heads b s^2`** |
+
+Put numbers in: 8 sequences of 4,096 tokens, a hidden size of 4,096 and 32 heads.
+
+```text
+11 b s h          = 11 x 8 x 4096 x 4096        = 1.5 GB
+4 heads b s^2     = 4 x 32 x 8 x 4096 x 4096    = 17.2 GB
+```
+
+The second line is the one with the square in it, and it is already the larger. Double
+the sequence length and the first line doubles while the second grows fourfold. A fused
+attention kernel that never writes the score table to memory avoids the second term,
+which is one reason such kernels exist.
 
 ## Notebook 1, the four terms computed
 
@@ -73,7 +123,7 @@ all. Activations decide how long a sequence you can afford once it does.
 trusting the formula. It builds a 1.24B-parameter Llama-shaped model, runs
 four training steps, and records allocator snapshots throughout.
 
-![Memory peaks where the forward pass ends](../assets/diagrams/memory-timeline.png)
+![Memory peaks where the forward pass ends](../assets/diagrams/memory-timeline.svg)
 
 ![Measured memory over four steps](../assets/results/01-the-memory-wall/02_measuring_memory_for_real-2.png)
 
@@ -89,6 +139,22 @@ The notebook trains in fp32, which is also 16 bytes per parameter: 4 for the wei
 4 for the gradients and 8 for Adam. For 1.24B parameters that is
 20 GB of model state. The measured peak is 44 GB. The rest is
 activations and allocator overhead.
+
+## Two ways to share the work
+
+Once a model, or the batch it trains on, is too big for one GPU, the work has to be
+shared between many. There are two basic ways to do it, and everything after this
+module is built from them.
+
+|  | What is split | What each GPU holds | What it mainly fixes |
+|---|---|---|---|
+| **Data parallelism** | the batch | a full copy of the model | time, by processing more data in each step |
+| **Model parallelism** | the model itself | one part of the model | memory, because no GPU holds all of it |
+
+[Data parallelism](../04-data-parallelism/) comes first because it leaves the model
+alone. [ZeRO](../05-zero-and-fsdp/) then removes the copies it wastes. Model parallelism
+has several forms, and [tensor parallelism](../06-tensor-parallelism/) is the first of
+them. Training the largest models uses both kinds at once.
 
 ## Test yourself
 

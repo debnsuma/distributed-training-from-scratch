@@ -1,10 +1,12 @@
 # Recompute and accumulate
 
+> **In plain words:** Two trades. Throw scratch work away and redo it when needed, paying time for memory. Or feed the model small bites and add up the lessons before changing anything.
+
 The model state fits. The activations do not. You have already cut the batch size to
 one. There are two things left to try, and both trade something you have for memory you
 do not.
 
-![Activations grow with the square of context](../assets/diagrams/recompute.png)
+![Activations grow with the square of context](../assets/diagrams/recompute.svg)
 
 ## Skill map
 
@@ -68,12 +70,17 @@ One caveat for modern stacks. Fused attention kernels such as FlashAttention nev
 store the full score matrix in the first place, so part of what selective recomputation
 would save is already saved.
 
+Recomputation does not have to be all or nothing. The attention score tables are the
+part of the activations that grows with the square of the sequence length, and they are
+cheap to compute again next to the large matrix multiplies. Throwing away only those,
+and keeping the rest, removes the fastest-growing term for a small cost in time.
+
 ## Gradient accumulation
 
 Recomputation shrinks the activations of one batch. Gradient accumulation makes the
 batch itself smaller without making the optimizer's batch smaller.
 
-![Four small batches, one optimizer step](../assets/diagrams/grad-accumulation.png)
+![Four small batches, one optimizer step](../assets/diagrams/grad-accumulation.svg)
 
 Split the batch you want into micro-batches. Run a forward and backward pass on each,
 and add the gradients into a running total instead of stepping. Step once at the end.

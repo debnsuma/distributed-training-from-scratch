@@ -46,7 +46,7 @@ A weight matrix is written as (inputs, outputs), so a layer computes `x @ W`.
 | FFN | bias 2 | `b2` | (4,) | 4 | 224 to 227 |
 | Output head | projection to the vocabulary | `W_vocab` | (4, 8) | 32 | 228 to 259 |
 
-**Total: 260 parameters.** The last column is where each tensor lands when all of them are
+**Total: 260 parameters:** The last column is where each tensor lands when all of them are
 laid end to end in one flat vector. That vector is what ZeRO cuts.
 
 ## The parameter values
@@ -195,7 +195,7 @@ per GPU                              = 2,600 bytes     was 4,160
 
 That is 37.5% less memory per GPU.
 
-![What one GPU holds at each stage](../assets/diagrams/zero-walk-holdings.png)
+![What one GPU holds at each stage](../assets/diagrams/zero-walk-holdings.svg)
 
 For a real model the optimizer state dominates. Take 7B parameters:
 
@@ -207,7 +207,7 @@ For a real model the optimizer state dominates. Take 7B parameters:
 
 Flatten all 260 parameters into one vector and cut it in half.
 
-![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.png)
+![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.svg)
 
 GPU 0 owns indices 0 to 129 and GPU 1 owns indices 130 to 259. The cut does not
 respect tensor boundaries. It lands inside `W1`.
@@ -233,7 +233,7 @@ anything is communicated.
 
 ### One training step
 
-![One ZeRO-1 step on two GPUs](../assets/diagrams/zero-walk-step.png)
+![One ZeRO-1 step on two GPUs](../assets/diagrams/zero-walk-step.svg)
 
 #### The input
 
@@ -257,7 +257,7 @@ micro-batch B, on GPU 1                     targets [5, 0, 2]
 
 Each GPU runs the whole model on its own batch. Trace GPU 0.
 
-**LayerNorm 1.** `x1 = γ1 * (x0 - μ) / σ + β1`, computed per token. For token 0:
+**LayerNorm 1:** `x1 = γ1 * (x0 - μ) / σ + β1`, computed per token. For token 0:
 
 ```text
 μ      = (0.5 + -0.3 + 0.8 + 0.1) / 4 = 0.275
@@ -268,7 +268,7 @@ x1[0]  = 1.0 x (x0[0] - 0.275) / 0.4146 + 0.0
        = [  0.543,  -1.387,   1.266,  -0.422]
 ```
 
-**Attention, 2 heads of dimension 2.** Compute `Q`, `K` and `V` for all three tokens:
+**Attention, 2 heads of dimension 2:** Compute `Q`, `K` and `V` for all three tokens:
 
 ```text
 Q = x1 @ W_q      (3, 4) x (4, 4) = (3, 4)
@@ -309,7 +309,7 @@ A0 =
 No row is far from uniform, because small random weights produce small scores. Then
 `x_attn = concat(A0 @ V0, A1 @ V1) @ W_o`, shape (3, 4).
 
-**Residual, LayerNorm 2, FFN, residual.**
+**Residual, LayerNorm 2, FFN, residual:**
 
 ```text
 x_res1  = x0 + x_attn                                 (3, 4)
@@ -319,7 +319,7 @@ x_ffn   = ReLU(x2 @ W1 + b1) @ W2 + b2                (3, 4)
 x_final = x_res1 + x_ffn                              (3, 4)
 ```
 
-**Output and loss.**
+**Output and loss:**
 
 ```text
 logits = x_final @ W_vocab       (3, 4) x (4, 8) = (3, 8)
@@ -333,7 +333,7 @@ loss on GPU 1, micro-batch B = 2.0825
 Both are close to `ln 8 = 2.0794`, the loss of a model that spreads its guess evenly over
 8 tokens. An untrained model should start there.
 
-**Backward.** Backpropagation computes the derivative of the loss with respect to every
+**Backward:** Backpropagation computes the derivative of the loss with respect to every
 parameter. After it, GPU 0 holds one gradient per tensor, each the shape of its
 parameter, in bf16:
 
@@ -386,7 +386,7 @@ avg_g_q = (g_q(A) + g_q(B)) / 2 =
     [ -0.000030,   0.000081,   0.000055,  -0.000019]
 ```
 
-**GPU 1 does not have `avg_g_q`.** It holds averaged gradients for indices 130 to 259 only.
+**GPU 1 does not have `avg_g_q`:** It holds averaged gradients for indices 130 to 259 only.
 In the same way GPU 1 holds the averaged gradient of `W_vocab`, and GPU 0 does not.
 
 #### Step 3: optimizer step, update the local slice
@@ -480,7 +480,7 @@ the sign of its averaged gradient.
 
 Standard data parallelism holds 4,160 bytes per GPU.
 
-![ZeRO-1 shards the optimizer state](../assets/diagrams/zero-1.png)
+![ZeRO-1 shards the optimizer state](../assets/diagrams/zero-1.svg)
 
 ### Communication cost
 
@@ -493,7 +493,7 @@ Count one pass over all 260 parameters as 260 x 2 = 520 bytes on the wire.
 | ZeRO-1, all-gather | each GPU sends 130 values and receives 130 | 260 x 2 = 520 |
 | ZeRO-1, total | | 1,040 |
 
-**The communication volume is identical.** A standard all-reduce is already built as a
+**The communication volume is identical:** A standard all-reduce is already built as a
 reduce-scatter followed by an all-gather. ZeRO-1 puts the local optimizer step between
 those two halves, so it saves memory without sending anything extra.
 
@@ -553,7 +553,7 @@ The extra saving over ZeRO-1 is **260 bytes**: half the gradient storage on each
 
 The partition is the same as in ZeRO-1. The flat vector is cut at index 130.
 
-![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.png)
+![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.svg)
 
 "Owns" now covers more.
 
@@ -585,7 +585,7 @@ local gradients, and then did one reduce-scatter. ZeRO-2 **fuses** the reduce-sc
 into the backward pass. A gradient is reduce-scattered as soon as it is computed, and
 the full local copy is discarded at once.
 
-**Forward pass, identical to ZeRO-1.** Each GPU runs the full model on its own batch:
+**Forward pass, identical to ZeRO-1:** Each GPU runs the full model on its own batch:
 
 ```text
 x1      = LN1(x0)                                     (3, 4)
@@ -600,7 +600,7 @@ z       = softmax(logits)                             (3, 8)
 loss    = cross-entropy(z, targets)                   scalar
 ```
 
-**Backward pass, layer by layer, with an immediate reduce-scatter.** Backpropagation
+**Backward pass, layer by layer, with an immediate reduce-scatter:** Backpropagation
 runs in reverse order. Watch what happens to gradient memory.
 
 *Through `W_vocab`*, which is in GPU 1's slice:
@@ -650,7 +650,7 @@ reduce-scattered at once. GPU 0 receives avg_g_q = (g_q(A) + g_q(B)) / 2 =
 
 GPU 1 receives nothing for `W_q` and discards `g_q(B)` immediately.
 
-**End of the backward pass.**
+**End of the backward pass:**
 
 ```text
 GPU 0   avg_g[0:130]     exactly 130 averaged gradient values, nothing for indices 130 to 259
@@ -675,7 +675,7 @@ gradient values of `W1` on top of the 100 it has already kept. Both are well und
 
 #### Step 3: optimizer step, update the local slice
 
-**Identical to ZeRO-1.** Each GPU runs Adam on only its 130-element slice. For GPU 0 and
+**Identical to ZeRO-1:** Each GPU runs Adam on only its 130-element slice. For GPU 0 and
 `W_q[0,0]`, at the first step:
 
 ```text
@@ -703,7 +703,7 @@ new values in `θ[0:130]` and old ones in `θ[130:260]`, and GPU 1 has the oppos
 
 #### Step 4: all-gather, sync the new parameters
 
-**Identical to ZeRO-1.** Each GPU sends its updated slice to the other, and both hold the
+**Identical to ZeRO-1:** Each GPU sends its updated slice to the other, and both hold the
 full updated model again.
 
 ```text
@@ -736,7 +736,7 @@ W_q, updated, on both GPUs =
 
 That is 2,340 bytes per GPU, down from 2,600 in ZeRO-1 and 4,160 without ZeRO.
 
-![ZeRO-2 drops the gradients it does not own](../assets/diagrams/zero-2.png)
+![ZeRO-2 drops the gradients it does not own](../assets/diagrams/zero-2.svg)
 
 ### Communication cost
 
@@ -750,7 +750,7 @@ That is 2,340 bytes per GPU, down from 2,600 in ZeRO-1 and 4,160 without ZeRO.
 | ZeRO-2, all-gather after the optimizer | 260 x 2 | 520 |
 | ZeRO-2, total | | 1,040 |
 
-**All three have the same communication volume.** The difference is when the
+**All three have the same communication volume:** The difference is when the
 communication happens and how long the data stays in memory. ZeRO-2 spreads the
 reduce-scatter through the backward pass, and that lets it give gradient memory back
 immediately.
@@ -776,7 +776,7 @@ scattered:
 | `β1` | 4 | 256 | 126 | 130 |
 | `γ1` | 4 | 260 | 130 | 130 |
 
-![Gradient values held while the backward pass runs](../assets/diagrams/zero-walk-backward.png)
+![Gradient values held while the backward pass runs](../assets/diagrams/zero-walk-backward.svg)
 
 ZeRO-1 ends the backward pass holding all 260 values, 520 bytes, and only then
 reduce-scatters down to 130. ZeRO-2 arrives at 130 values, 260 bytes, with the
@@ -865,13 +865,13 @@ Per GPU, for 260 parameters on 2 GPUs, in bytes:
 Memory is cut in half against the baseline, and **every term** now scales as 1/N with more
 GPUs.
 
-![What one GPU holds at each stage](../assets/diagrams/zero-walk-holdings.png)
+![What one GPU holds at each stage](../assets/diagrams/zero-walk-holdings.svg)
 
 ### The partition: who owns what, at rest
 
 The same flat partition, and now the parameters are sharded by it too.
 
-![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.png)
+![One flat vector, cut in the middle](../assets/diagrams/zero-walk-vector.svg)
 
 "Owns" now means everything: parameters, gradients and optimizer state.
 
@@ -889,7 +889,7 @@ GPU 1 stores at rest
                                       1,820 bytes
 ```
 
-**Neither GPU can run the model alone.** Each holds half the parameters. In ZeRO-1 and
+**Neither GPU can run the model alone:** Each holds half the parameters. In ZeRO-1 and
 ZeRO-2 every GPU had all of them.
 
 What GPU 0's parameter shard, indices 0 to 129, contains:
@@ -921,11 +921,11 @@ micro-batch A, on GPU 0
 
 #### Step 1: forward pass, layer by layer, with gather and flush
 
-**This is the new cost of ZeRO-3.** Before a GPU can compute a layer it must all-gather
+**This is the new cost of ZeRO-3:** Before a GPU can compute a layer it must all-gather
 that layer's full parameters from all GPUs. It computes, and then it **flushes** the
 gathered parameters immediately.
 
-![ZeRO-3 borrows a layer, uses it, and gives it back](../assets/diagrams/zero-walk-gather.png)
+![ZeRO-3 borrows a layer, uses it, and gives it back](../assets/diagrams/zero-walk-gather.svg)
 
 The model is grouped into five layers for this gather, compute, flush pattern:
 
@@ -940,7 +940,7 @@ The model is grouped into five layers for this gather, compute, flush pattern:
 A gathered layer is a buffer of its own, next to the shard a GPU owns, so its bytes are
 extra on both GPUs, even on the one that owns the values.
 
-**Layer 0, LN1.**
+**Layer 0, LN1:**
 
 - *Gather.* All-gather `γ1` and `β1`. They sit in GPU 0's shard and GPU 1 has none of them.
   Afterwards both GPUs temporarily hold `γ1 = [  1.0,   1.0,   1.0,   1.0]` and `β1 = [  0.0,   0.0,   0.0,   0.0]`.
@@ -951,7 +951,7 @@ extra on both GPUs, even on the one that owns the values.
 - *Flush.* Both GPUs free the gathered buffer. GPU 0 still has `γ1` and `β1` in its shard.
   Memory returns to its resting level.
 
-**Layer 1, attention.**
+**Layer 1, attention:**
 
 - *Gather.* All-gather `W_q`, `W_k`, `W_v`, `W_o`. All four are in GPU 0's shard. Afterwards
   both GPUs temporarily hold all 64 values: 64 x 2 = 128 bytes per GPU.
@@ -961,25 +961,25 @@ extra on both GPUs, even on the one that owns the values.
   form `x_attn = concat(A0 @ V0, A1 @ V1) @ W_o`, shape (3, 4).
 - *Flush.* Both GPUs free the 128 gathered bytes.
 
-**Layer 2, LN2.**
+**Layer 2, LN2:**
 
 - *Gather.* All-gather `γ2` and `β2`: 8 values, 16 bytes temporarily.
 - *Compute.* `x_res1 = x0 + x_attn`, then `x2 = LN2(x_res1)`, both (3, 4).
 - *Flush.* Free the gathered `γ2` and `β2`.
 
-**Layer 3, the FFN.**
+**Layer 3, the FFN:**
 
 - *Gather.* All-gather `W1`, `b1`, `W2`, `b2`. This is the big layer: 148 values.
   GPU 0 owns 50 of them, the first part of `W1`. GPU 1 owns the other 98. Afterwards both
   GPUs temporarily hold all 148: 148 x 2 = 296 bytes per GPU.
-- **This is the peak.** Each GPU holds its 130-element shard, 260 bytes, plus the full FFN
+- **This is the peak:** Each GPU holds its 130-element shard, 260 bytes, plus the full FFN
   parameters, 296 bytes, plus the activations of the layers before it.
 - *Compute.* `x_ffn = ReLU(x2 @ W1 + b1) @ W2 + b2`, where (3, 4) x (4, 16) = (3, 16) and
   (3, 16) x (16, 4) = (3, 4). Then `x_final = x_res1 + x_ffn`.
 - *Flush.* Both GPUs free the gathered FFN parameters and are back to their 130-element
   shard.
 
-**Layer 4, the output head.**
+**Layer 4, the output head:**
 
 - *Gather.* All-gather `W_vocab`: 32 values, 64 bytes temporarily.
 - *Compute.* `logits = x_final @ W_vocab`, (3, 4) x (4, 8) = (3, 8). Then the softmax and the
@@ -987,7 +987,7 @@ extra on both GPUs, even on the one that owns the values.
   as under ZeRO-1 and ZeRO-2, because the arithmetic has not changed.
 - *Flush.* Free the gathered `W_vocab`.
 
-**The forward pass is complete.** Its all-gathers:
+**The forward pass is complete:** Its all-gathers:
 
 | layer | all-gather, weights |
 |---|---|
@@ -997,7 +997,7 @@ extra on both GPUs, even on the one that owns the values.
 | FFN | 148 x 2 = 296 B |
 | Output | 32 x 2 = 64 B |
 
-**Total: 260 x 2 = 520 bytes. This communication is new.** ZeRO-1 and ZeRO-2 send nothing
+**Total: 260 x 2 = 520 bytes. This communication is new:** ZeRO-1 and ZeRO-2 send nothing
 during the forward pass.
 
 #### Step 2: backward pass, layer by layer, in reverse
@@ -1006,7 +1006,7 @@ The backward pass mirrors the forward. For each layer, last to first, the parame
 must be gathered again, because they were flushed. The gradients are computed, the
 parameters are flushed again, and the gradients are reduce-scattered as in ZeRO-2.
 
-**Backward through layer 4, the output head.**
+**Backward through layer 4, the output head:**
 
 - *Gather.* All-gather `W_vocab` again: 64 bytes temporarily.
 - *Backward.* GPU 0 computes `g_vocab(A)` and GPU 1 computes `g_vocab(B)`, each (4, 8), 32
@@ -1015,7 +1015,7 @@ parameters are flushed again, and the gradients are reduce-scattered as in ZeRO-
   reduce-scattered: GPU 1 keeps `avg_g_vocab`, because `W_vocab` is in its slice, and GPU 0
   discards its copy.
 
-**Backward through layer 3, the FFN.**
+**Backward through layer 3, the FFN:**
 
 - *Gather.* All-gather `W1`, `b1`, `W2`, `b2` again: 296 bytes temporarily. This is the peak
   again.
@@ -1025,10 +1025,10 @@ parameters are flushed again, and the gradients are reduce-scattered as in ZeRO-
   gradient of its 50 values of `W1`. GPU 1 keeps the rest of `W1`, and `b1`, `W2`, `b2`. What a
   GPU does not own it discards.
 
-**Backward through layer 2, LN2.** Gather `γ2` and `β2`, 16 bytes temporarily. Backpropagate
+**Backward through layer 2, LN2:** Gather `γ2` and `β2`, 16 bytes temporarily. Backpropagate
 through LN2. Flush the parameters and reduce-scatter the gradients.
 
-**Backward through layer 1, attention.**
+**Backward through layer 1, attention:**
 
 - *Gather.* All-gather `W_q`, `W_k`, `W_v`, `W_o`: 128 bytes temporarily.
 - *Backward.* For `W_q`:
@@ -1059,10 +1059,10 @@ avg_g_q = (g_q(A) + g_q(B)) / 2 =
     [ -0.000030,   0.000081,   0.000055,  -0.000019]
 ```
 
-**Backward through layer 0, LN1.** Gather `γ1` and `β1`, 16 bytes temporarily. Backpropagate
+**Backward through layer 0, LN1:** Gather `γ1` and `β1`, 16 bytes temporarily. Backpropagate
 through LN1. Flush the parameters and reduce-scatter the gradients.
 
-**The backward pass is complete.** Its communication:
+**The backward pass is complete:** Its communication:
 
 | layer | all-gather, weights | reduce-scatter, gradients |
 |---|---|---|
@@ -1077,7 +1077,7 @@ same as ZeRO-2.**
 
 #### Step 3: optimizer step, update the local slice
 
-**Identical to ZeRO-1 and ZeRO-2.** Each GPU runs Adam on only its 130-element slice. For
+**Identical to ZeRO-1 and ZeRO-2:** Each GPU runs Adam on only its 130-element slice. For
 GPU 0 and `W_q[0,0]`, at the first step:
 
 ```text
@@ -1104,7 +1104,7 @@ GPU 0 repeats this for all 130 of its elements and GPU 1 for its 130.
 
 #### Step 4: no all-gather
 
-**This is the other difference from ZeRO-1 and ZeRO-2.** There is no all-gather after the
+**This is the other difference from ZeRO-1 and ZeRO-2:** There is no all-gather after the
 optimizer step.
 
 In ZeRO-1 and ZeRO-2 the all-gather rebuilt the full parameter set on every GPU. ZeRO-3
@@ -1142,7 +1142,7 @@ No gradients are stored at rest, because they are freed after the optimizer step
 the gradient shard that exists during a step the figure is 2,080. There is no full
 parameter replica, only shards.
 
-![ZeRO-3 borrows each layer then gives it back](../assets/diagrams/zero-3.png)
+![ZeRO-3 borrows each layer then gives it back](../assets/diagrams/zero-3.svg)
 
 ![ZeRO-3, one layer at a time](../assets/diagrams/zero-3.gif)
 
@@ -1160,9 +1160,9 @@ Bytes per step:
 Without ZeRO the gradients travel as one all-reduce, which is a reduce-scatter and an
 all-gather back to back, so its two passes are both counted under the backward pass.
 
-![What each stage sends in one step](../assets/diagrams/zero-walk-comm.png)
+![What each stage sends in one step](../assets/diagrams/zero-walk-comm.svg)
 
-**ZeRO-3 trades 50% more communication for the ability to partition the parameters.** The
+**ZeRO-3 trades 50% more communication for the ability to partition the parameters:** The
 parameters are gathered twice, once going forward and once going backward, in place of
 the single all-gather that ZeRO-1 and ZeRO-2 do after the optimizer. Dropping that
 post-optimizer all-gather recovers part of the cost. The net is one extra all-gather of
@@ -1174,12 +1174,12 @@ The all-gathers of the forward and backward passes can be **overlapped with
 computation**. While a layer is being computed, the network is already gathering the
 next one.
 
-![Prefetching gathers the next layer while this one computes](../assets/diagrams/zero-walk-prefetch.png)
+![Prefetching gathers the next layer while this one computes](../assets/diagrams/zero-walk-prefetch.svg)
 
 The backward pass does the same in the other direction: while one layer is being
 differentiated, the layer before it is gathered.
 
-![The backward pass prefetches in the other direction](../assets/diagrams/zero-walk-prefetch-backward.png)
+![The backward pass prefetches in the other direction](../assets/diagrams/zero-walk-prefetch-backward.svg)
 
 Prefetching works for as long as gathering a layer takes no longer than computing the
 one before it. An all-gather gets slower as the data-parallel group grows, and compute
@@ -1187,7 +1187,7 @@ per layer does not, so past some group size the gather can no longer hide behind
 compute and the overlap breaks down. Where that happens depends on the model and the
 network. It needs measurement on the cluster in question.
 
-![ZeRO-3 pays for its memory in network time](../assets/diagrams/zero-overlap.png)
+![ZeRO-3 pays for its memory in network time](../assets/diagrams/zero-overlap.svg)
 
 ### Frame by frame: memory during the forward pass
 
@@ -1204,12 +1204,12 @@ its shard, plus whichever layer it has gathered.
 | computing Output | 520 | 260 | 64 | 324 |
 | after | 520 | 260 | 0 | 260 |
 
-![Weight bytes on one GPU during a forward pass](../assets/diagrams/zero-walk-forward-bytes.png)
+![Weight bytes on one GPU during a forward pass](../assets/diagrams/zero-walk-forward-bytes.svg)
 
 At rest, with the optimizer state added, that is 520 + 1,560 = 2,080 bytes for ZeRO-2 and
 260 + 1,560 = 1,820 for ZeRO-3.
 
-**The key insight.** While the largest layer is gathered, ZeRO-3 holds 260 + 296 = 556 bytes
+**The key insight:** While the largest layer is gathered, ZeRO-3 holds 260 + 296 = 556 bytes
 of weights, which is briefly more than ZeRO-2's 520. That happens here because this model
 has only 2 GPUs and one layer, the FFN, that holds 57% of all the parameters. In
 general the peak is the shard, P/N, plus the largest single layer, and for a model with
@@ -1264,7 +1264,7 @@ ZeRO-3     2,080 bytes    parameters sharded too
 ZeRO-3     1,820 bytes    at rest, with no gradients: a shard and its optimizer state
 ```
 
-![ZeRO removes the copies one state at a time](../assets/diagrams/zero-memory.png)
+![ZeRO removes the copies one state at a time](../assets/diagrams/zero-memory.svg)
 
 #### The tradeoff
 
@@ -1283,15 +1283,9 @@ ZeRO-3 costs you:
 
 #### When to use which
 
-```mermaid
-flowchart TD
-    A[Do the weights fit on one GPU?] -- no --> Z3[ZeRO-3 or FSDP]
-    A -- yes --> B[Is memory tight?]
-    B -- no --> Z1[ZeRO-1, the simplest]
-    B -- yes --> Z2[ZeRO-2, the gradient saving is free]
-```
+![When to use which stage](../assets/sketches/sketch-choose-stage-simple.svg)
 
-- **The model fits in GPU memory comfortably.** ZeRO-1. It is the simplest, and it adds no
+- **The model fits in GPU memory comfortably:** ZeRO-1. It is the simplest, and it adds no
   communication.
-- **Memory is tight but the weights fit.** ZeRO-2. The gradient saving costs nothing.
-- **The weights do not fit on a single GPU.** ZeRO-3, or FSDP. It is the only option here.
+- **Memory is tight but the weights fit:** ZeRO-2. The gradient saving costs nothing.
+- **The weights do not fit on a single GPU:** ZeRO-3, or FSDP. It is the only option here.

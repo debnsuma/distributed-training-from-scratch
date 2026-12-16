@@ -1,10 +1,12 @@
 # Meet your cluster
 
+> **In plain words:** Before a road trip you check the car. Here you check the machine: how many GPUs, how they are wired together, and how fast data moves between them.
+
 Before any parallelism strategy, one question decides which of them will work on your
 machine: how fast can the GPUs talk to each other, compared with how fast they can
 compute?
 
-![Not every link runs at the same speed](../assets/diagrams/interconnect.png)
+![Not every link runs at the same speed](../assets/diagrams/interconnect.svg)
 
 ## Skill map
 
@@ -40,15 +42,15 @@ So the first thing to know about a machine is three numbers.
 
 [`01_meet_your_cluster.ipynb`](01_meet_your_cluster.ipynb) measures all three.
 
-1. **What hardware is this.** GPU model, memory, and the library versions in the
+1. **What hardware is this:** GPU model, memory, and the library versions in the
    environment.
-2. **Which wire connects which pair.** `nvidia-smi topo -m` prints the topology matrix.
+2. **Which wire connects which pair:** `nvidia-smi topo -m` prints the topology matrix.
    An entry like `NV12` means twelve bonded NVLink lanes between that pair. `PHB` or
    `SYS` means the path goes through the host.
-3. **Measure it.** A large tensor is copied between every pair of GPUs and timed. A
+3. **Measure it:** A large tensor is copied between every pair of GPUs and timed. A
    topology matrix says what the link should do. A copy says what it does.
-4. **The slow wire.** The same copy to and from host memory.
-5. **The exchange rate.** Matmul throughput in fp32 and bf16, set against the
+4. **The slow wire:** The same copy to and from host memory.
+5. **The exchange rate:** Matmul throughput in fp32 and bf16, set against the
    bandwidth.
 
 ## What it measured here
@@ -61,14 +63,14 @@ On 8x A100-SXM4-80GB:
 | Host to GPU | 23 GB/s |
 | GPU to host | 9 GB/s |
 | Matmul, fp32 | 19 TFLOP/s |
-| Matmul, bf16 | 265 TFLOP/s |
+| Matmul, bf16 | 264 TFLOP/s |
 
 The GPU to GPU path is 12 times faster than the path through the host.
 That one ratio is why moving a tensor to the CPU inside a training loop is so
 expensive, and why a strategy that talks constantly is kept on the fast link.
 
 In the time it takes to send one gigabyte to a neighbouring GPU, this machine can do
-about 967 TFLOP of bf16 math. Communication is only free when there
+about 962 TFLOP of bf16 math. Communication is only free when there
 is that much computation to run alongside it.
 
 ## Test yourself

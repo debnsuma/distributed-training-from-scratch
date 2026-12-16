@@ -1,9 +1,11 @@
 # Collectives
 
+> **In plain words:** A collective is a group move, like a class passing papers along a row so that everybody ends up with the total. Every later technique is built from these moves.
+
 Eight GPUs each hold a gradient. Before the optimizer can step, every one of them needs
 the sum of all eight.
 
-![Only one of these scales](../assets/diagrams/scaling.png)
+![Only one of these scales](../assets/diagrams/scaling.svg)
 
 The obvious way is for every GPU to send its gradient to every other GPU. That works,
 and the traffic grows with the square of the GPU count. Sending everything to one GPU
@@ -26,7 +28,7 @@ start and again at the end: `0` never heard of it, `3` can do it with this page 
 
 ## Six operations
 
-![Six operations, four ranks](../assets/diagrams/collectives-grid.png)
+![Six operations, four ranks](../assets/diagrams/collectives-grid.svg)
 
 A process in a distributed job is called a **rank**. Each row in the picture is one
 rank's buffer before and after.
@@ -44,12 +46,13 @@ Three of them carry most of distributed training.
 
 - **All-reduce** averages gradients in data parallelism.
 - **Reduce-scatter** sums gradients when each GPU only needs its own slice of the
-  result.
+  result. Think of it as an all-reduce followed by a split: the sum is still taken over
+  the whole tensor, but each GPU receives only its own piece of it.
 - **All-gather** rebuilds a full tensor from the slices each GPU owns.
 
 ## The identity
 
-![all-reduce = reduce-scatter + all-gather](../assets/diagrams/allreduce-identity.png)
+![all-reduce = reduce-scatter + all-gather](../assets/diagrams/allreduce-identity.svg)
 
 An all-reduce is a reduce-scatter followed by an all-gather. The first half computes
 the sum and leaves each rank with a slice of it. The second half hands every slice to
@@ -58,6 +61,15 @@ everyone.
 This is how the ring algorithm implements all-reduce in the first place. It also means
 any scheme that can do useful work between the two halves gets that work for no extra
 communication.
+
+### What a collective does not promise
+
+A computer's decimal numbers are rounded, so the order of additions changes the last
+digit: `(0.1 + 0.2) + 0.3` is `0.6000000000000001` and `0.1 + (0.2 + 0.3)` is
+`0.6`. An all-reduce picks its own order. So a sum taken across eight
+GPUs agrees with the same sum taken on one GPU to within rounding, not bit for bit.
+Training on many GPUs is the same training, and its numbers still differ in the last
+digits. This is why every check in this course compares with a tolerance.
 
 ## What a collective costs
 
@@ -92,9 +104,9 @@ uv run python -m torch.distributed.run --nproc_per_node 4 collectives_demo.py
 uv run python -m torch.distributed.run --nproc_per_node 4 allreduce_identity.py
 ```
 
-1. **All six, live.** Each rank starts with a tensor filled with its own rank number,
+1. **All six, live:** Each rank starts with a tensor filled with its own rank number,
    so the result of every collective can be read off the printout.
-2. **The identity, checked.** One buffer is all-reduced directly. A copy of it is
+2. **The identity, checked:** One buffer is all-reduced directly. A copy of it is
    reduce-scattered and then all-gathered. The two results are compared bit for bit on
    every rank, and the notebook fails if they differ.
 3. **The cost table**, with the ring animation next to the formula it explains.

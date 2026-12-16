@@ -2,9 +2,9 @@
 What every notebook in the course starts from.
 
 Importing this module applies the chart style, so every figure has the same
-look: black ground, a green ramp, and one bright accent for the subject of the
-chart. The helpers below are the few lines each notebook would otherwise
-repeat in its Setup cell.
+look as the course's diagrams: cream paper, navy ink, a handwriting face, a
+blue ramp, and amber for whatever the chart is about. The helpers below are
+the few lines each notebook would otherwise repeat in its Setup cell.
 """
 import json
 import os
@@ -13,26 +13,42 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import torch
+from matplotlib import font_manager
 
-__all__ = ["GREEN", "SAGE", "PALE", "MOSS", "PY", "gpus", "work_in", "load"]
+__all__ = ["ACCENT", "DARK", "MID", "LIGHT", "INK", "PY", "gpus", "work_in", "load"]
 
-# The accent, then three greens from light to dark.
-GREEN, SAGE, PALE, MOSS = "#CEEB13", "#99AE88", "#CCD6C4", "#738564"
-_SLATE, _CLOUD, _CEMENT, _GOLD = "#7799B6", "#C3D6E7", "#E4E2E0", "#ECAC45"
+# Amber for the subject of a chart, then three blues from dark to light.
+ACCENT, DARK, MID, LIGHT = "#FFB703", "#2F5D8A", "#7FB7D9", "#CDE7F0"
+INK, PAPER = "#1F2A44", "#FBFAF7"
+_STEEL, _CORAL, _TEAL, _SLATE = "#4F86B5", "#E76F51", "#2A9D8F", "#55627D"
 
 # This environment's Python. A notebook runs a script with `!{PY} script.py`,
 # which works whether or not the environment's bin folder is on PATH.
 PY = sys.executable
 
+# Kalam, the handwriting face of the diagrams, ships inside this package (OFL).
+for _face in sorted((Path(__file__).parent / "fonts").glob("*.ttf")):
+    font_manager.fontManager.addfont(str(_face))
+
 plt.rcParams.update({
-    "figure.facecolor": "black", "axes.facecolor": "black", "savefig.facecolor": "black",
-    "text.color": "white", "axes.labelcolor": "white", "axes.titlecolor": "white",
-    "axes.edgecolor": SAGE, "xtick.color": PALE, "ytick.color": PALE,
-    "axes.spines.top": False, "axes.spines.right": False,
+    "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER,
+    "text.color": INK, "axes.labelcolor": INK, "axes.titlecolor": INK,
+    "axes.edgecolor": INK, "xtick.color": INK, "ytick.color": INK,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 1.6,
     "axes.titleweight": "bold", "axes.titlelocation": "left",
-    "legend.frameon": False, "figure.dpi": 130,
-    "axes.prop_cycle": plt.cycler(color=[PALE, SAGE, MOSS, _SLATE, _CLOUD, _CEMENT, GREEN, _GOLD]),
+    "font.family": ["Kalam", "DejaVu Sans"], "font.size": 12, "axes.titlesize": 15,
+    "lines.linewidth": 2.4, "lines.markersize": 7,
+    "patch.edgecolor": INK, "patch.force_edgecolor": True, "patch.linewidth": 1.4,
+    "legend.frameon": False, "figure.dpi": 110,
+    "axes.prop_cycle": plt.cycler(color=[DARK, MID, ACCENT, _CORAL, _TEAL, _STEEL, _SLATE, LIGHT]),
 })
+
+# Draw charts at twice the pixel density, so they stay sharp on a dense screen and in print.
+try:
+    from matplotlib_inline.backend_inline import set_matplotlib_formats
+    set_matplotlib_formats("retina")
+except Exception:                                    # not running inside a notebook
+    pass
 
 
 def gpus(at_least=1):

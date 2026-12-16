@@ -1,9 +1,11 @@
 # Data parallelism
 
+> **In plain words:** Give every GPU a full copy of the model and a different slice of the data. After each step they average what they learned. Simple, and the network decides how well it scales.
+
 The model fits on one GPU. You have eight. The most natural thing to do is put a copy
 on each, give each a different slice of the batch, and combine what they learn.
 
-![Same model everywhere, different data on each GPU](../assets/diagrams/data-parallel.png)
+![Same model everywhere, different data on each GPU](../assets/diagrams/data-parallel.svg)
 
 This is data parallelism, and it is the first thing to reach for because it does not
 change the model at all. It only changes how much data each GPU sees and how often the
@@ -55,7 +57,7 @@ The usual answer is the largest batch that fits comfortably in one GPU's memory.
 
 When that is still smaller than you want, **gradient accumulation** fills the gap.
 
-![Four small batches, one optimizer step](../assets/diagrams/grad-accumulation.png)
+![Four small batches, one optimizer step](../assets/diagrams/grad-accumulation.svg)
 
 Split the batch into micro-batches, run them one after another, and add up the
 gradients before stepping. Only one micro-batch of activations is ever in memory. And
@@ -64,12 +66,28 @@ step, not once per micro-batch.
 
 The effective batch is then `batch per GPU x accumulation steps x GPUs`.
 
+### A worked example
+
+Four decisions, in this order.
+
+1. **How much data per update:** Papers on models like yours are the usual guide. Say
+   the target is 4 million tokens per optimizer step.
+2. **How long a sequence:** Say 4,096 tokens. The target is then
+   4,000,000 / 4,096 = 977 sequences per step.
+3. **How many sequences fit on one GPU:** Found by trying. Say 4.
+4. **Fill the gap:** With 32 GPUs one pass handles 4 x 32 = 128 sequences.
+   977 / 128 = 7.6, so accumulate over 8 passes, which gives
+   1,024 sequences per step.
+
+Add GPUs first and accumulate second. More GPUs work at the same time. Accumulation
+steps happen one after another, so each one makes the step longer.
+
 ## Synchronizing with all-reduce
 
 The averaging is done by an **all-reduce**. Every GPU contributes its gradient, and
 every GPU ends with the sum.
 
-![Only one of these scales](../assets/diagrams/scaling.png)
+![Only one of these scales](../assets/diagrams/scaling.svg)
 
 Sending every gradient to every other GPU would work, but the traffic would grow with
 the square of the GPU count. Collective libraries such as NCCL arrange the GPUs in a
@@ -84,7 +102,7 @@ there on every step, and it does not shrink when the batch does.
 The straightforward step runs forward, then backward, then the all-reduce, then the
 optimizer. While the all-reduce runs, the GPU has nothing to compute.
 
-![Send each gradient the moment it exists](../assets/diagrams/wait-free.png)
+![Send each gradient the moment it exists](../assets/diagrams/wait-free.svg)
 
 Backpropagation does not produce all its gradients at once. It works from the last
 layer back to the first. The last layer's gradient is finished while most of the
@@ -157,10 +175,10 @@ Speedup over one GPU, measured here on 4 GPUs:
 
 | model | parameters | 1 GPU, s per epoch | naive, 4 GPUs | interleaved, 4 GPUs | DDP, 4 GPUs |
 |---|---|---|---|---|---|
-| small | 1M | 0.04 | 0.52x | 0.49x | 0.59x |
-| medium | 8M | 0.12 | 1.28x | 1.26x | 1.35x |
-| large | 35M | 0.41 | 1.97x | 2.18x | 2.08x |
-| xlarge | 52M | 0.59 | 2.08x | 2.45x | 2.16x |
+| small | 1M | 0.04 | 0.54x | 0.54x | 0.59x |
+| medium | 8M | 0.11 | 1.24x | 1.17x | 1.45x |
+| large | 35M | 0.41 | 1.94x | 2.28x | 2.06x |
+| xlarge | 52M | 0.59 | 2.07x | 2.44x | 2.16x |
 
 ![Speedup over a single GPU](../assets/results/04-data-parallelism/01_data_parallelism_from_scratch-2.png)
 
@@ -182,14 +200,14 @@ cd 04-data-parallelism/src/at_scale
 uv run python run_benchmarks.py
 ```
 
-**Mixed precision.** Under `torch.autocast` the gradients are half the size, so the
+**Mixed precision:** Under `torch.autocast` the gradients are half the size, so the
 all-reduce moves half the bytes, and the math itself is faster on tensor cores.
 
-**Gradient accumulation.** Several micro-batches, one synchronization. With DDP the
+**Gradient accumulation:** Several micro-batches, one synchronization. With DDP the
 accumulation steps must run inside `model.no_sync()`, or every micro-batch pays for an
 all-reduce it did not need.
 
-**The profiler.** Each mode is traced with `torch.profiler` and exported for
+**The profiler:** Each mode is traced with `torch.profiler` and exported for
 `chrome://tracing`.
 
 Scaling of the xlarge model (726M parameters) in fp32, as speedup over
@@ -197,13 +215,13 @@ one GPU:
 
 | GPUs | naive | interleaved | DDP | efficiency |
 |---|---|---|---|---|
-| 2 | 1.87x | 1.89x | 1.85x | 94% |
-| 4 | 3.54x | 3.67x | 3.49x | 92% |
-| 8 | 6.13x | 6.56x | 6.02x | 82% |
+| 2 | 1.86x | 1.89x | 1.85x | 94% |
+| 4 | 3.53x | 3.67x | 3.49x | 92% |
+| 8 | 6.13x | 6.55x | 6.01x | 82% |
 
 ![Scaling from one GPU to all of them](../assets/results/04-data-parallelism/02_data_parallelism_at_scale-2.png)
 
-On 8 GPUs the best mode reaches 6.6x. The efficiency column is that
+On 8 GPUs the best mode reaches 6.5x. The efficiency column is that
 speedup divided by the GPU count, and it falls as GPUs are added. That is the limit
 from the section above, measured.
 
@@ -247,12 +265,12 @@ compute lane is broken into bursts that fall between them. The two lanes take tu
 
 | Version | ms per step |
 |---|---|
-| Waiting | 41.9 |
-| Wait-free, by hand | 34.4 |
-| Wait-free, DDP defaults | 45.3 |
-| Wait-free, DDP with `gradient_as_bucket_view=True` | 42.5 |
+| Waiting | 42.2 |
+| Wait-free, by hand | 35.1 |
+| Wait-free, DDP defaults | 45.0 |
+| Wait-free, DDP with `gradient_as_bucket_view=True` | 42.2 |
 
-By hand, the overlap saves 18% of the step. It does not save
+By hand, the overlap saves 17% of the step. It does not save
 more because, inside one machine, NCCL moves data with a CUDA kernel that shares the
 GPU with the math. Between machines, where the bytes are on a wire, there is more idle
 time to recover.

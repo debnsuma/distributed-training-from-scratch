@@ -17,7 +17,7 @@ parallelism (TP) splits the individual weight matrices across GPUs. Each GPU hol
 slice of every layer and computes a partial result. The partial results are then
 combined.
 
-![Data parallelism copies the model, tensor parallelism cuts it](../assets/diagrams/tp-walk-versus.png)
+![Data parallelism copies the model, tensor parallelism cuts it](../assets/diagrams/tp-walk-versus.svg)
 
 | | Data parallelism | Tensor parallelism |
 |---|---|---|
@@ -34,7 +34,7 @@ Each GPU computes with its slice only, which is why the activations inside the l
 split as well, and why the GPUs have to talk to each other in the middle of the forward
 pass and not only at its edges.
 
-![Only tensor parallelism splits the activations](../assets/diagrams/tp-split.png)
+![Only tensor parallelism splits the activations](../assets/diagrams/tp-split.svg)
 
 ## The tiny transformer
 
@@ -72,7 +72,7 @@ weight becomes two 4 x 8 weights: GPU 0 gets `W[:, 0:8]` and GPU 1 gets `W[:, 8:
 The input `x` is the same on both GPUs. The output is split: each GPU produces half of
 the output dimensions.
 
-![Split the weights by columns and the outputs sit side by side](../assets/diagrams/tp-column.png)
+![Split the weights by columns and the outputs sit side by side](../assets/diagrams/tp-column.svg)
 
 The picture uses whole numbers small enough to multiply in your head. The rule is the
 same at any size: every GPU needs all of `x`, and the pieces of the output are laid side
@@ -87,7 +87,7 @@ The input must be split: each GPU needs only half of the input dimensions. The o
 partial. It has the full shape on each GPU, but each GPU has computed only part of a sum,
 and the parts have to be added.
 
-![Split the weights by rows and the outputs have to be added](../assets/diagrams/tp-row.png)
+![Split the weights by rows and the outputs have to be added](../assets/diagrams/tp-row.svg)
 
 | | Split by columns | Split by rows |
 |---|---|---|
@@ -111,13 +111,13 @@ b2   4
 
 ### The strategy: W1 by columns, W2 by rows
 
-![Columns first, rows second, and one all-reduce for two layers](../assets/diagrams/tp-mlp.png)
+![Columns first, rows second, and one all-reduce for two layers](../assets/diagrams/tp-mlp.svg)
 
 The input is the same on both GPUs. `W1` is cut by columns, which needs no
 communication. The activation is applied locally. `W2` is cut by rows, which ends in a
 sum, and that sum is the one all-reduce. After it both GPUs hold the same output again.
 
-![The two feed-forward weights are cut in different directions](../assets/diagrams/tp-walk-ffn-weights.png)
+![The two feed-forward weights are cut in different directions](../assets/diagrams/tp-walk-ffn-weights.svg)
 
 ### The weights
 
@@ -171,7 +171,7 @@ b2 = [ 0.01, -0.02,  0.03,  0.00]
 
 ## The feed-forward pass, step by step
 
-![The feed-forward network on two GPUs, with every shape](../assets/diagrams/tp-walk-ffn-path.png)
+![The feed-forward network on two GPUs, with every shape](../assets/diagrams/tp-walk-ffn-path.svg)
 
 The worked numbers follow token 0, the first row of `x`: `[ 0.5, -0.3,  0.8,  0.1]`.
 Products are rounded to three places, so a line of them can differ from its total in the
@@ -351,7 +351,7 @@ Communication happens once, at the end of the FFN, and not between its operation
 reverse order would not work this way: cutting `W1` by rows would need the sum before
 the activation could run.
 
-![The order of the two cuts decides how often the GPUs talk](../assets/diagrams/tp-order.png)
+![The order of the two cuts decides how often the GPUs talk](../assets/diagrams/tp-order.svg)
 
 With columns first, the input is broadcast, each GPU keeps its slice of the hidden
 vector to itself, and one all-reduce finishes the job. With rows first, the input is
@@ -363,7 +363,7 @@ output slices then need an all-gather.
 Multi-head attention divides naturally along its heads. With 2 heads and 2 GPUs, each
 GPU takes one head.
 
-![Attention heads are already independent](../assets/diagrams/tp-attention.png)
+![Attention heads are already independent](../assets/diagrams/tp-attention.svg)
 
 ### The structure of attention
 
@@ -387,7 +387,7 @@ y = O W_o              the output projection, 3 x 4
 is cut by rows the same way: its rows 0 and 1 consume head 0's output, and rows 2 and 3
 consume head 1's.
 
-![Each GPU takes one attention head](../assets/diagrams/tp-walk-attention-weights.png)
+![Each GPU takes one attention head](../assets/diagrams/tp-walk-attention-weights.svg)
 
 ```text
 GPU 0, head 0                           GPU 1, head 1
@@ -565,7 +565,7 @@ matrix.
 
 ## The full transformer block with tensor parallelism
 
-![Two all-reduces per transformer block](../assets/diagrams/tp-block.png)
+![Two all-reduces per transformer block](../assets/diagrams/tp-block.svg)
 
 Putting the pieces together, in the order the data meets them:
 
@@ -625,7 +625,7 @@ all-reduces were the only communication.
 
 ## Memory: tensor parallelism against none
 
-![Each GPU holds 124 of the block's 228 parameters](../assets/diagrams/tp-walk-params.png)
+![Each GPU holds 124 of the block's 228 parameters](../assets/diagrams/tp-walk-params.svg)
 
 Tensor by tensor, counted from the tensors above:
 
@@ -675,20 +675,20 @@ this machine allows. These are its numbers.
 | degree | share of the weights on one GPU | peak GB per GPU | ms per step | share of the step inside all-reduce | final loss |
 |---|---|---|---|---|---|
 | TP=1 | 100% | 19.4 | 103 | 0% | 4.456 |
-| TP=2 | 52% | 10.0 | 78 | 21% | 4.456 |
-| TP=4 | 27% | 5.3 | 71 | 25% | 4.456 |
-| TP=8 | 15% | 3.0 | 77 | 38% | 4.456 |
+| TP=2 | 52% | 10.0 | 76 | 20% | 4.456 |
+| TP=4 | 27% | 5.3 | 72 | 27% | 4.456 |
+| TP=8 | 15% | 3.0 | 76 | 31% | 4.456 |
 
 The share of the weights does not reach 1/8 at TP=8, for the reason the tiny block shows:
 some tensors are kept whole. The loss is the same at every degree, because the split
-changes where the arithmetic happens and not what it is. The step gets 1.3x
+changes where the arithmetic happens and not what it is. The step gets 1.4x
 shorter on 8 GPUs, not 8x, and the last column says where the rest went. Most of
 what is gained comes from the optimizer update, which shrinks with the weights each GPU
 holds. The forward and backward passes trade smaller matmuls for all-reduces.
 
 ### What stays whole, and sequence parallelism
 
-![Sequence parallelism splits the tokens between split layers](../assets/diagrams/tp-sequence.png)
+![Sequence parallelism splits the tokens between split layers](../assets/diagrams/tp-sequence.svg)
 
 Between split regions every GPU still holds the full hidden vector for every token,
 because layer norm and the residual addition work across the whole width. Sequence
@@ -700,7 +700,7 @@ all-gather move the same volume as the all-reduce they replace.
 
 ## Communication cost
 
-![Every block puts one full activation on the network twice](../assets/diagrams/tp-walk-comm.png)
+![Every block puts one full activation on the network twice](../assets/diagrams/tp-walk-comm.svg)
 
 An all-reduce carries one activation: `batch x tokens x d_model` values. For this block
 that is 3 x 4 = 12 values, or 24 bytes in bf16.
@@ -733,7 +733,7 @@ and it takes an all-reduce to form it.
 
 None of this traffic can be hidden behind computation.
 
-![A tensor-parallel all-reduce cannot hide](../assets/diagrams/tp-critical-path.png)
+![A tensor-parallel all-reduce cannot hide](../assets/diagrams/tp-critical-path.svg)
 
 The operation after each all-reduce needs its result, so the GPUs wait. This is why
 tensor parallelism is normally kept to the GPUs inside one node, which are joined by
@@ -767,7 +767,7 @@ the cache is split along with the heads.
 
 Take 64 GPUs training a 70B model.
 
-![64 GPUs as 8 nodes of 8](../assets/diagrams/tp-walk-hybrid.png)
+![64 GPUs as 8 nodes of 8](../assets/diagrams/tp-walk-hybrid.svg)
 
 - **TP = 8** inside each node, across its 8 GPUs and their fast links.
 - **DP = 8** across the 8 nodes, over the slower network between them.
@@ -783,7 +783,7 @@ happen in every layer and the computation waits for each one, so they stay on th
 links inside a node. The data-parallel gradient sync happens once per step and can
 overlap with the backward pass, so it can live with the slower network.
 
-![Tensor parallel inside a group, replicas across groups](../assets/diagrams/tp-layout.png)
+![Tensor parallel inside a group, replicas across groups](../assets/diagrams/tp-layout.svg)
 
 The same layout serves inference. There the groups do not synchronise at all: each
 tensor-parallel group is an independent replica of the model answering different
@@ -799,20 +799,13 @@ requests.
 2. **Split by rows the layers that bring it back**: `W2` in the FFN and `W_o` in
    attention. This splits the input dimension. The outputs are partial sums, and an
    all-reduce adds them. In the forward pass this is the only communication.
-3. **Multi-head attention fits naturally.** Heads are already independent. With H heads
+3. **Multi-head attention fits naturally:** Heads are already independent. With H heads
    and N GPUs, GPU i takes heads `i x H / N` up to `(i + 1) x H / N`, and the load is
    balanced as long as N divides H.
 
 ### When to use what
 
-```mermaid
-flowchart TD
-    fits{"Does the model fit on one GPU?"}
-    fits -- yes --> none["No tensor parallelism. Add data-parallel replicas if you want more throughput"]
-    fits -- no --> kind{"Training or inference?"}
-    kind -- training --> train["Tensor parallelism inside each node, data parallelism across nodes, ZeRO for the optimizer state"]
-    kind -- inference --> serve["Tensor parallelism alone, sized so the weights and the cache fit"]
-```
+![When to use tensor parallelism](../assets/sketches/sketch-choose-tp.svg)
 
 **The TP degree** is at most the number of GPUs in a node, typically 8, and it has to
 divide the number of attention heads. It uses the node's fast links, it reduces the
@@ -827,9 +820,9 @@ The inference notebook measures that choice on eight GPUs with a 72B-shaped mode
 
 | 8 GPUs as | ms to first token | tokens per second, all replicas |
 |---|---|---|
-| 1 x TP=8 | 164 | 7,794 |
-| 2 x TP=4 | 230 | 10,266 |
-| 4 x TP=2 | 376 | 12,005 |
+| 1 x TP=8 | 164 | 7,811 |
+| 2 x TP=4 | 230 | 10,297 |
+| 4 x TP=2 | 376 | 12,007 |
 
 One large group answers a single request soonest. Several small groups get through the
 most tokens. Which one is right depends on whether a user is waiting or a queue is.
