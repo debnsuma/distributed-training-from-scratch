@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-16T23:55:07.775537</dc:date>
+    <dc:date>2026-12-17T06:41:56.572616</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1897,7 +1897,7 @@ L -1.010146 144
 L -1.038465 145 
 L -1.047765 146.88 
 z
-" style="fill: #fbfaf7"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -3599,7 +3599,7 @@ L 21.608387 27.28
 L 21.526364 26.28 
 L 21.475709 24.48 
 z
-" clip-path="url(#p582535abcc)" style="fill: #fbfaf7; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#pbb5c7af287)" style="fill: #ffffff; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 41.76 7.2 
@@ -4016,7 +4016,7 @@ L 40.667201 9.76
 L 40.671701 8.76 
 L 40.685203 7.2 
 z
-" clip-path="url(#p582535abcc)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#pbb5c7af287)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- In plain words -->
@@ -5321,7 +5321,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p582535abcc">
+  <clipPath id="pbb5c7af287">
    <rect x="0" y="0" width="792" height="146.88"/>
   </clipPath>
  </defs>

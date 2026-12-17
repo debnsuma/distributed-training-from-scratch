@@ -265,9 +265,9 @@ rank gets the same batch, and nothing synchronizes gradients at the end of the s
 | degree | share of the weights | peak GB per GPU | forward ms | backward ms | update ms | ms per step | time inside all-reduce | final loss |
 |---|---|---|---|---|---|---|---|---|
 | TP=1 | 100% | 19.4 | 19 | 34 | 50 | 103 | 0% | 4.456 |
-| TP=2 | 52% | 10.0 | 18 | 31 | 26 | 76 | 20% | 4.456 |
-| TP=4 | 27% | 5.3 | 23 | 35 | 15 | 72 | 27% | 4.456 |
-| TP=8 | 15% | 3.0 | 23 | 45 | 9 | 76 | 31% | 4.456 |
+| TP=2 | 52% | 10.0 | 19 | 31 | 27 | 76 | 20% | 4.456 |
+| TP=4 | 27% | 5.3 | 20 | 40 | 15 | 75 | 28% | 4.456 |
+| TP=8 | 15% | 3.0 | 23 | 40 | 9 | 72 | 39% | 4.456 |
 
 ![Memory, step time, network share and loss at each degree](../assets/results/06-tensor-parallelism/01_tensor_parallelism_from_scratch-1.png)
 
@@ -278,8 +278,8 @@ rank gets the same batch, and nothing synchronizes gradients at the end of the s
 - **Step time improves by far less than the degree:** The optimizer update shrinks,
   because each rank updates only its own weights. The forward and backward passes do
   not: the smaller matmuls are paid for in all-reduces, which by TP=8 are
-  31% of the step. The shortest step was at
-  TP=4, 1.4x shorter than one GPU.
+  39% of the step. The shortest step was at
+  TP=8, 1.4x shorter than one GPU.
   At TP=8 it is 1.4x shorter, not 8x.
 
 ### Which weights are split
@@ -296,10 +296,10 @@ output head.
 
 | payload | TP=2, microseconds | TP=8, microseconds |
 |---|---|---|
-| 1 thousand elements | 68 | 137 |
-| 64 thousand elements | 60 | 120 |
-| this model, 4 x 255 tokens x 2048 | 111 | 365 |
-| a larger model, 8 x 2048 tokens x 4096 | 875 | 1,346 |
+| 1 thousand elements | 94 | 124 |
+| 64 thousand elements | 62 | 138 |
+| this model, 4 x 255 tokens x 2048 | 110 | 193 |
+| a larger model, 8 x 2048 tokens x 4096 | 878 | 1,353 |
 
 A small all-reduce is not free: there is a fixed price for starting a collective. Then
 it sets the all-reduce against the piece of math it follows.
@@ -307,7 +307,7 @@ it sets the all-reduce against the piece of math it follows.
 | degree | up projection on one rank, microseconds | all-reduce of the block output, microseconds | all-reduce against the matmul |
 |---|---|---|---|
 | TP=2 | 152 | 109 | 0.7x |
-| TP=8 | 59 | 159 | 2.7x |
+| TP=8 | 59 | 155 | 2.7x |
 
 The matmul gets cheaper as the degree rises, because each rank multiplies by a narrower
 slice. The all-reduce carries the same full-width output across more ranks. That ratio
@@ -364,8 +364,8 @@ On one GPU it does not load. Split across a group:
 
 | degree | weights per GPU | free per GPU | first token | serving load |
 |---|---|---|---|---|
-| TP=2 | 68 GB | 11 GB | 371 ms | loads, cannot serve |
-| TP=4 | 35 GB | 44 GB | 228 ms | serves |
+| TP=2 | 68 GB | 11 GB | 372 ms | loads, cannot serve |
+| TP=4 | 35 GB | 44 GB | 229 ms | serves |
 | TP=8 | 19 GB | 61 GB | 164 ms | serves |
 
 ![Where the card goes, and how long one request waits](../assets/results/06-tensor-parallelism/02_tensor_parallelism_for_inference-1.png)
@@ -386,9 +386,9 @@ the model and serving different requests.
 
 | plan | first token | tokens per second | serving load |
 |---|---|---|---|
-| 1 x TP=8 | 164 ms | 7,811 | serves |
-| 2 x TP=4 | 230 ms | 10,297 | serves |
-| 4 x TP=2 | 376 ms | 12,007 | loads, cannot serve |
+| 1 x TP=8 | 164 ms | 7,798 | serves |
+| 2 x TP=4 | 231 ms | 10,238 | serves |
+| 4 x TP=2 | 376 ms | 11,995 | loads, cannot serve |
 
 ![Latency and throughput for each plan](../assets/results/06-tensor-parallelism/02_tensor_parallelism_for_inference-2.png)
 

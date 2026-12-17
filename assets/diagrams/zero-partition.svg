@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-16T21:56:04.801197</dc:date>
+    <dc:date>2026-12-17T05:35:07.342329</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -2054,7 +2054,7 @@ L 0.80459 267
 L 0.845006 268 
 L 0.859089 269.28 
 z
-" style="fill: #fbfaf7"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -2370,7 +2370,7 @@ L 147.523049 123.44
 L 147.54785 122.44 
 L 147.577329 120.96 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 293.272615 120.96 
@@ -2993,7 +2993,7 @@ L 292.273218 123.44
 L 292.27969 122.44 
 L 292.286378 120.96 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 592.216615 120.96 
@@ -3162,7 +3162,7 @@ L 592.710998 123.44
 L 592.669085 122.44 
 L 592.625948 120.96 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #cde7f0; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 148.32 165.6 
@@ -3345,7 +3345,7 @@ L 148.03709 168.08
 L 148.008477 167.08 
 L 147.931612 165.6 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 293.272615 165.6 
@@ -3682,7 +3682,7 @@ L 293.675727 168.08
 L 293.710174 167.08 
 L 293.754721 165.6 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 592.216615 165.6 
@@ -3793,7 +3793,7 @@ L 591.82626 168.08
 L 591.860052 167.08 
 L 591.945688 165.6 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 214.316308 210.24 
@@ -3976,7 +3976,7 @@ L 214.033397 212.72
 L 214.004785 211.72 
 L 213.92792 210.24 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 436.264615 210.24 
@@ -4313,7 +4313,7 @@ L 436.667727 212.72
 L 436.702174 211.72 
 L 436.746721 210.24 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 621.548308 210.24 
@@ -4424,7 +4424,7 @@ L 621.157952 212.72
 L 621.191744 211.72 
 L 621.27738 210.24 
 z
-" clip-path="url(#pa55c7a99c2)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p54d2f1413d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Sharding cuts every tensor into one piece per GPU -->
@@ -6468,7 +6468,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pa55c7a99c2">
+  <clipPath id="p54d2f1413d">
    <rect x="0" y="0" width="748.8" height="269.28"/>
   </clipPath>
  </defs>

@@ -676,8 +676,8 @@ this machine allows. These are its numbers.
 |---|---|---|---|---|---|
 | TP=1 | 100% | 19.4 | 103 | 0% | 4.456 |
 | TP=2 | 52% | 10.0 | 76 | 20% | 4.456 |
-| TP=4 | 27% | 5.3 | 72 | 27% | 4.456 |
-| TP=8 | 15% | 3.0 | 76 | 31% | 4.456 |
+| TP=4 | 27% | 5.3 | 75 | 28% | 4.456 |
+| TP=8 | 15% | 3.0 | 72 | 39% | 4.456 |
 
 The share of the weights does not reach 1/8 at TP=8, for the reason the tiny block shows:
 some tensors are kept whole. The loss is the same at every degree, because the split
@@ -820,9 +820,9 @@ The inference notebook measures that choice on eight GPUs with a 72B-shaped mode
 
 | 8 GPUs as | ms to first token | tokens per second, all replicas |
 |---|---|---|
-| 1 x TP=8 | 164 | 7,811 |
-| 2 x TP=4 | 230 | 10,297 |
-| 4 x TP=2 | 376 | 12,007 |
+| 1 x TP=8 | 164 | 7,798 |
+| 2 x TP=4 | 231 | 10,238 |
+| 4 x TP=2 | 376 | 11,995 |
 
 One large group answers a single request soonest. Several small groups get through the
 most tokens. Which one is right depends on whether a user is waiting or a queue is.

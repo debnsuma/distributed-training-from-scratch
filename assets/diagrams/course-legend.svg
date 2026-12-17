@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-16T21:56:08.863149</dc:date>
+    <dc:date>2026-12-17T05:35:11.330323</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -2278,7 +2278,7 @@ L 0.735838 235
 L 0.777602 236 
 L 0.814269 237.6 
 z
-" style="fill: #fbfaf7"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -2736,7 +2736,7 @@ L 41.277069 110.64
 L 41.286833 109.64 
 L 41.294591 108 
 z
-" clip-path="url(#p13f76b9d6d)" style="fill: #ffffff; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
+" clip-path="url(#p2fbd65407b)" style="fill: #ffffff; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 243.36 108 
@@ -3193,7 +3193,7 @@ L 244.317069 110.64
 L 244.326833 109.64 
 L 244.334591 108 
 z
-" clip-path="url(#p13f76b9d6d)" style="fill: #2f5d8a; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
+" clip-path="url(#p2fbd65407b)" style="fill: #2f5d8a; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 446.4 108 
@@ -3650,7 +3650,7 @@ L 447.357069 110.64
 L 447.366833 109.64 
 L 447.374591 108 
 z
-" clip-path="url(#p13f76b9d6d)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
+" clip-path="url(#p2fbd65407b)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 649.44 108 
@@ -4107,7 +4107,7 @@ L 650.397069 110.64
 L 650.406833 109.64 
 L 650.414591 108 
 z
-" clip-path="url(#p13f76b9d6d)" style="fill: #ffb703; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
+" clip-path="url(#p2fbd65407b)" style="fill: #ffb703; stroke: #1f2a44; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- How to read every picture in this course -->
@@ -6028,7 +6028,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p13f76b9d6d">
+  <clipPath id="p2fbd65407b">
    <rect x="0" y="0" width="892.8" height="237.6"/>
   </clipPath>
  </defs>

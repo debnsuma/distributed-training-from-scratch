@@ -59,18 +59,18 @@ On 8x A100-SXM4-80GB:
 
 | Path | Measured |
 |---|---|
-| GPU to GPU, over NVLink | 274 GB/s |
+| GPU to GPU, over NVLink | 272 GB/s |
 | Host to GPU | 23 GB/s |
-| GPU to host | 9 GB/s |
+| GPU to host | 10 GB/s |
 | Matmul, fp32 | 19 TFLOP/s |
-| Matmul, bf16 | 264 TFLOP/s |
+| Matmul, bf16 | 265 TFLOP/s |
 
 The GPU to GPU path is 12 times faster than the path through the host.
 That one ratio is why moving a tensor to the CPU inside a training loop is so
 expensive, and why a strategy that talks constantly is kept on the fast link.
 
 In the time it takes to send one gigabyte to a neighbouring GPU, this machine can do
-about 962 TFLOP of bf16 math. Communication is only free when there
+about 974 TFLOP of bf16 math. Communication is only free when there
 is that much computation to run alongside it.
 
 ## Test yourself

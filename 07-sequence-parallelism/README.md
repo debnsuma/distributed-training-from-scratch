@@ -216,7 +216,7 @@ the layer norm weights: each GPU only saw its own tokens, so their gradients hav
 added up.
 
 It is not completely free in time. Two collectives started one after the other took
-0.20 + 0.18 ms on a block's output here, against
+0.21 + 0.18 ms on a block's output here, against
 0.17 ms for a single all-reduce, because each collective has a fixed
 cost to start.
 

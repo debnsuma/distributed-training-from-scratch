@@ -54,7 +54,7 @@ into `N` pieces and this GPU had been given one.
 | tokens | all the queries | 1/2 of the queries | memory saved |
 |---|---|---|---|
 | 1,024 | 584 MB, 2.4 ms | 312 MB, 1.4 ms | 47% |
-| 2,048 | 2,184 MB, 9.0 ms | 1,128 MB, 4.2 ms | 48% |
+| 2,048 | 2,184 MB, 9.6 ms | 1,128 MB, 4.9 ms | 48% |
 | 4,096 | 8,456 MB, 33.3 ms | 4,296 MB, 17.1 ms | 49% |
 
 Half the queries, half the score table, half the memory and about half the time. That is
@@ -207,7 +207,7 @@ uv run python -m torch.distributed.run --nproc_per_node 8 overlap.py
 
 | tokens | method | score block | score block GB | peak GB | ms |
 |---|---|---|---|---|---|
-| 16,384 | one GPU | 16,384 x 16,384 | 8.00 | 8.50 | 93 |
+| 16,384 | one GPU | 16,384 x 16,384 | 8.00 | 8.50 | 91 |
 | 16,384 | all-gather, 8 GPUs | 2,048 x 16,384 | 1.00 | 1.13 | 17 |
 | 16,384 | ring, 8 GPUs | 2,048 x 2,048 | 0.12 | 0.18 | 21 |
 | 65,536 | one GPU | 65,536 x 65,536 | 128.00 | does not fit |  |
@@ -247,13 +247,13 @@ Measured on 8 GPUs:
 
 | block, tokens | compute ms | exchange ms | both at once ms |
 |---|---|---|---|
-| 256 | 0.66 | 0.14 | 0.75 |
-| 512 | 0.99 | 0.22 | 1.15 |
-| 1,024 | 1.09 | 0.26 | 1.26 |
-| 2,048 | 2.50 | 0.34 | 2.67 |
-| 4,096 | 7.38 | 0.52 | 7.54 |
-| 8,192 | 23.11 | 0.75 | 23.27 |
-| 16,384 | 91.10 | 1.36 | 91.18 |
+| 256 | 0.65 | 0.14 | 0.75 |
+| 512 | 0.95 | 0.21 | 1.13 |
+| 1,024 | 1.07 | 0.25 | 1.26 |
+| 2,048 | 2.51 | 0.36 | 2.68 |
+| 4,096 | 7.41 | 0.54 | 6.91 |
+| 8,192 | 23.12 | 0.74 | 23.16 |
+| 16,384 | 91.03 | 1.36 | 91.22 |
 
 Where "both at once" is close to "compute", the exchange finished inside the time the
 computation was already taking. On this machine, with GPUs joined by fast direct links,
@@ -288,11 +288,11 @@ One trip round the ring with 65,536 tokens on 8 GPUs:
 
 |  | scores, millions, in order | scores, millions, balanced | ms computing, in order | ms computing, balanced |
 |---|---|---|---|---|
-| GPU 0 | 67 | 302 | 24 | 110 |
+| GPU 0 | 67 | 302 | 25 | 109 |
 | GPU 1 | 134 | 302 | 47 | 109 |
-| GPU 2 | 201 | 302 | 70 | 109 |
+| GPU 2 | 201 | 302 | 69 | 108 |
 | GPU 3 | 268 | 302 | 92 | 107 |
-| GPU 4 | 336 | 302 | 115 | 107 |
+| GPU 4 | 336 | 302 | 116 | 107 |
 | GPU 5 | 403 | 302 | 138 | 106 |
 | GPU 6 | 470 | 302 | 160 | 105 |
 | GPU 7 | 537 | 302 | 184 | 105 |
@@ -300,7 +300,7 @@ One trip round the ring with 65,536 tokens on 8 GPUs:
 ![Work per GPU in one trip round the ring](../assets/results/08-context-parallelism/01_context_parallelism_from_scratch-2.png)
 
 With the tokens in order the last GPU computes 8 times as many scores as the
-first, and the ring takes 190 ms. Balanced, it takes 117 ms.
+first, and the ring takes 190 ms. Balanced, it takes 118 ms.
 
 ![The same work in total, and nobody left waiting](../assets/diagrams/cp-work.svg)
 

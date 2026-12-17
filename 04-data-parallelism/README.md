@@ -175,10 +175,10 @@ Speedup over one GPU, measured here on 4 GPUs:
 
 | model | parameters | 1 GPU, s per epoch | naive, 4 GPUs | interleaved, 4 GPUs | DDP, 4 GPUs |
 |---|---|---|---|---|---|
-| small | 1M | 0.04 | 0.54x | 0.54x | 0.59x |
-| medium | 8M | 0.11 | 1.24x | 1.17x | 1.45x |
-| large | 35M | 0.41 | 1.94x | 2.28x | 2.06x |
-| xlarge | 52M | 0.59 | 2.07x | 2.44x | 2.16x |
+| small | 1M | 0.04 | 0.53x | 0.48x | 0.68x |
+| medium | 8M | 0.12 | 1.26x | 1.21x | 1.36x |
+| large | 35M | 0.41 | 1.97x | 2.21x | 2.05x |
+| xlarge | 52M | 0.59 | 2.08x | 2.40x | 2.15x |
 
 ![Speedup over a single GPU](../assets/results/04-data-parallelism/01_data_parallelism_from_scratch-2.png)
 
@@ -216,7 +216,7 @@ one GPU:
 | GPUs | naive | interleaved | DDP | efficiency |
 |---|---|---|---|---|
 | 2 | 1.86x | 1.89x | 1.85x | 94% |
-| 4 | 3.53x | 3.67x | 3.49x | 92% |
+| 4 | 3.54x | 3.67x | 3.49x | 92% |
 | 8 | 6.13x | 6.55x | 6.01x | 82% |
 
 ![Scaling from one GPU to all of them](../assets/results/04-data-parallelism/02_data_parallelism_at_scale-2.png)
@@ -265,10 +265,10 @@ compute lane is broken into bursts that fall between them. The two lanes take tu
 
 | Version | ms per step |
 |---|---|
-| Waiting | 42.2 |
-| Wait-free, by hand | 35.1 |
-| Wait-free, DDP defaults | 45.0 |
-| Wait-free, DDP with `gradient_as_bucket_view=True` | 42.2 |
+| Waiting | 43.1 |
+| Wait-free, by hand | 35.9 |
+| Wait-free, DDP defaults | 45.4 |
+| Wait-free, DDP with `gradient_as_bucket_view=True` | 42.5 |
 
 By hand, the overlap saves 17% of the step. It does not save
 more because, inside one machine, NCCL moves data with a CUDA kernel that shares the

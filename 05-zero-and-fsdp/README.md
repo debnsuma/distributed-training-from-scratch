@@ -395,12 +395,12 @@ A 1.04B-parameter GPT on 8 GPUs:
 
 | config | peak GB per GPU | memory saved | ms per step | tokens per second |
 |---|---|---|---|---|
-| `zero0.json` | 23.3 | 0% | 173 | 47,111 |
-| `zero1.json` | 6.3 | 73% | 88 | 92,631 |
-| `zero2.json` | 5.9 | 75% | 93 | 87,850 |
-| `zero2_overlap.json` | 6.9 | 71% | 89 | 91,955 |
-| `zero3.json` | 5.2 | 78% | 232 | 35,208 |
-| `zero3_defaults.json` | 6.2 | 73% | 216 | 37,768 |
+| `zero0.json` | 23.3 | 0% | 175 | 46,548 |
+| `zero1.json` | 6.3 | 73% | 89 | 91,593 |
+| `zero2.json` | 5.9 | 75% | 96 | 85,425 |
+| `zero2_overlap.json` | 6.9 | 71% | 89 | 91,235 |
+| `zero3.json` | 5.2 | 78% | 240 | 33,932 |
+| `zero3_defaults.json` | 6.2 | 73% | 213 | 38,256 |
 
 ![Memory, step time and loss for each stage](../assets/results/05-zero-and-fsdp/02_zero_with_deepspeed-1.png)
 
@@ -485,7 +485,7 @@ The same 1B GPT on 8 GPUs:
 | mode | weights stored per GPU | peak GB per GPU | ms per step |
 |---|---|---|---|
 | DDP | 1041M | 23.3 | 150 |
-| FSDP | 130M | 5.4 | 114 |
+| FSDP | 130M | 5.4 | 108 |
 | FSDP, keep after forward | 130M | 8.9 | 90 |
 
 ![Memory, step time and loss under DDP and FSDP](../assets/results/05-zero-and-fsdp/03_fsdp-1.png)

@@ -294,7 +294,7 @@ Measured in the companion notebook, with 8 heads and 4 bytes a score:
 | 65,536 | all-gather, 8 GPUs | 8,192 x 65,536 | 16.88 GB |
 | 65,536 | ring, 8 GPUs | 8,192 x 8,192 | 2.25 GB |
 
-And the effect of balancing the work at 65,536 tokens on 8 GPUs: the ring takes 190 ms with the tokens in order and 117 ms with the balanced assignment.
+And the effect of balancing the work at 65,536 tokens on 8 GPUs: the ring takes 190 ms with the tokens in order and 118 ms with the balanced assignment.
 
 ## Two ways to communicate: all-gather or the ring
 

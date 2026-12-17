@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-16T22:10:44.911133</dc:date>
+    <dc:date>2026-12-17T05:36:13.278667</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -3607,7 +3607,7 @@ L -0.544289 509
 L -0.44715 510 
 L -0.398844 511.2 
 z
-" style="fill: #fbfaf7"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -4445,7 +4445,7 @@ L 42.416305 74.8
 L 42.382023 73.8 
 L 42.313011 72 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #fbfaf7; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #ffffff; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 482.4 72 
@@ -5282,7 +5282,7 @@ L 481.616305 74.8
 L 481.582023 73.8 
 L 481.513011 72 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 921.6 72 
@@ -6119,7 +6119,7 @@ L 920.816305 74.8
 L 920.782023 73.8 
 L 920.713011 72 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #ffb703; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #ffb703; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 43.2 223.2 
@@ -6956,7 +6956,7 @@ L 42.416305 226
 L 42.382023 225 
 L 42.313011 223.2 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #fbfaf7; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #ffffff; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 482.4 223.2 
@@ -7793,7 +7793,7 @@ L 481.616305 226
 L 481.582023 225 
 L 481.513011 223.2 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 43.2 374.4 
@@ -8630,7 +8630,7 @@ L 42.416305 377.2
 L 42.382023 376.2 
 L 42.313011 374.4 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #7fb7d9; stroke: #1f2a44; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 366.323159 122.4 
@@ -8740,7 +8740,7 @@ L 469.323159 121.884892
 L 470.323159 121.970609 
 L 471.323159 122.00778 
 L 473.17112 122.10198 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 464.37112 118 
 L 465.252659 118.472989 
 L 466.131937 118.950502 
@@ -8769,7 +8769,7 @@ L 465.445807 120.8
 L 465.460726 119.8 
 L 465.467266 118 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
     <path d="M 201.6 179.12083 
@@ -8807,7 +8807,7 @@ L 200.537904 210.12083
 L 200.554566 211.12083 
 L 200.574279 212.12083 
 L 200.59046 213.968652 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 206 205.168652 
 L 205.527011 206.050191 
 L 205.049498 206.929468 
@@ -8836,7 +8836,7 @@ L 203.2 206.243338
 L 204.2 206.258258 
 L 206 206.264798 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_10">
     <path d="M 805.523159 122.4 
@@ -8946,7 +8946,7 @@ L 908.523159 121.884892
 L 909.523159 121.970609 
 L 910.523159 122.00778 
 L 912.37112 122.10198 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 903.57112 118 
 L 904.452659 118.472989 
 L 905.331937 118.950502 
@@ -8975,7 +8975,7 @@ L 904.645807 120.8
 L 904.660726 119.8 
 L 904.667266 118 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_11">
     <path d="M 366.323159 273.6 
@@ -9085,7 +9085,7 @@ L 469.323159 273.084892
 L 470.323159 273.170609 
 L 471.323159 273.20778 
 L 473.17112 273.30198 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 464.37112 269.2 
 L 465.252659 269.672989 
 L 466.131937 270.150502 
@@ -9114,7 +9114,7 @@ L 465.445807 272
 L 465.460726 271 
 L 465.467266 269.2 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_12">
     <path d="M 201.6 330.32083 
@@ -9152,7 +9152,7 @@ L 200.537904 361.32083
 L 200.554566 362.32083 
 L 200.574279 363.32083 
 L 200.59046 365.168652 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 206 356.368652 
 L 205.527011 357.250191 
 L 205.049498 358.129468 
@@ -9181,7 +9181,7 @@ L 203.2 357.443338
 L 204.2 357.458258 
 L 206 357.464798 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="patch_13">
     <path d="M 805.414219 272.948862 
@@ -9469,7 +9469,7 @@ L 1071.425235 181.004806
 L 1072.342978 180.598436 
 L 1073.274225 180.23135 
 L 1075.137659 179.50372 
-" clip-path="url(#p915ccf1fd3)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: none; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
     <path d="M 1065.608981 178.854209 
 L 1066.5964 179.014938 
 L 1067.583151 179.18068 
@@ -9498,7 +9498,7 @@ L 1067.535521 181.152772
 L 1067.224551 180.202236 
 L 1066.645592 178.497874 
 z
-" clip-path="url(#p915ccf1fd3)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
+" clip-path="url(#p9bf04fd0fe)" style="fill: #1f2a44; stroke: #1f2a44; stroke-width: 2.6; stroke-linecap: round"/>
    </g>
    <g id="text_1">
     <!-- Choosing a serving layout -->
@@ -11663,7 +11663,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p915ccf1fd3">
+  <clipPath id="p9bf04fd0fe">
    <rect x="0" y="0" width="1281.6" height="511.2"/>
   </clipPath>
  </defs>

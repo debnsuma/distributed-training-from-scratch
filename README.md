@@ -180,7 +180,7 @@ What you will build and measure:
 - Time a copy from GPU to GPU, and from the host to a GPU
 - Time the same matrix multiply in 32-bit and in 16-bit numbers
 
-**Measured on the reference machine:** 8 GPUs found. One GPU sends to another at 274 GB/s, against 23 GB/s from the host's memory to a GPU.
+**Measured on the reference machine:** 8 GPUs found. One GPU sends to another at 272 GB/s, against 23 GB/s from the host's memory to a GPU.
 
 Go to: [the tutorial](00-setup/README.md) | [notebook 1](00-setup/01_meet_your_cluster.ipynb)
 
@@ -249,7 +249,7 @@ What you will build and measure:
 - Scaling across model sizes, mixed precision and gradient accumulation
 - A profiler trace that shows communication overlapping the backward pass
 
-**Measured on the reference machine:** 8 GPUs ran the largest model 6.5x faster than one, not 8x. Sending gradients while the backward pass is still running cut a step from 42 ms to 35 ms.
+**Measured on the reference machine:** 8 GPUs ran the largest model 6.6x faster than one, not 8x. Sending gradients while the backward pass is still running cut a step from 43 ms to 36 ms.
 
 Go to: [the tutorial](04-data-parallelism/README.md) | [notebook 1](04-data-parallelism/01_data_parallelism_from_scratch.ipynb) | [notebook 2](04-data-parallelism/02_data_parallelism_at_scale.ipynb) | [notebook 3](04-data-parallelism/03_watching_the_overlap.ipynb)
 
@@ -288,7 +288,7 @@ What you will build and measure:
 - What one all-reduce costs, and why it cannot be hidden
 - Serving a model too large for one GPU, and trading latency against throughput
 
-**Measured on the reference machine:** Peak memory per GPU falls from 19.4 GB to 3.0 GB at TP=8, with the same loss. The shortest step is at TP=4, 1.4x shorter than one GPU.
+**Measured on the reference machine:** Peak memory per GPU falls from 19.4 GB to 3.0 GB at TP=8, with the same loss. The shortest step is at TP=8, 1.4x shorter than one GPU.
 
 Go to: [the tutorial](06-tensor-parallelism/README.md) | [worked by hand](06-tensor-parallelism/WALKTHROUGH.md) | [notebook 1](06-tensor-parallelism/01_tensor_parallelism_from_scratch.ipynb) | [notebook 2](06-tensor-parallelism/02_tensor_parallelism_for_inference.ipynb)
 
@@ -326,7 +326,7 @@ What you will build and measure:
 - Ring attention, checked equal to ordinary attention
 - The causal mask, the uneven workload it causes, and the rebalanced split
 
-**Measured on the reference machine:** For 65,536 tokens the score table needs 128 GB on one GPU and does not fit. On 8 GPUs, gathering every key peaks at 16.9 GB per GPU and the ring at 2.3 GB. Balancing the work cuts the ring from 190 ms to 117 ms.
+**Measured on the reference machine:** For 65,536 tokens the score table needs 128 GB on one GPU and does not fit. On 8 GPUs, gathering every key peaks at 16.9 GB per GPU and the ring at 2.3 GB. Balancing the work cuts the ring from 190 ms to 118 ms.
 
 Go to: [the tutorial](08-context-parallelism/README.md) | [worked by hand](08-context-parallelism/WALKTHROUGH.md) | [notebook 1](08-context-parallelism/01_context_parallelism_from_scratch.ipynb)
 
