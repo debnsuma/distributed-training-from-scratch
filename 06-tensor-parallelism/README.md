@@ -1,28 +1,35 @@
 # Tensor parallelism
 
-![In plain words: Cut every big table of numbers in the model into strips, one strip per GPU. Each GPU does its share of every multiplication and they add the shares together.](../assets/callouts/06-tensor-parallelism-plain-words.svg)
+![In plain words: Every large table of numbers in the model is cut into strips, one strip per GPU. Each GPU does its share of every multiplication, and the GPUs add their shares together.](../assets/callouts/06-tensor-parallelism-plain-words.svg)
 
-Sharding a model's state across GPUs gets the weights to fit. It leaves one limit in
-place: a layer still has to exist in full, on one GPU, while it runs, and so do the
-activations it produces.
+Sharding the state of a model across GPUs makes the weights fit, but each layer must
+still exist in full on one GPU while it runs, together with the activations it produces.
+Tensor parallelism (TP) removes that limit. It cuts each weight matrix into slices,
+gives every GPU one slice of every layer permanently, and has the GPUs compute each
+layer together. The number of GPUs that share one model is the TP degree, written TP=N.
+
+On this machine (A100 GPUs joined by NVLink), a 1B model trained at
+TP=8 peaks at 3.0 GB per GPU, where a single GPU needs
+19.4 GB. The step is only 1.4x
+shorter, not 8x, because the GPUs wait for each other inside every layer. The same
+split serves a 133 GB model that does not load on one 79 GB GPU.
+This page builds the technique from one matrix product up to a transformer, trains with
+it, and then serves with it. Figure 1 shows what it divides that the other
+techniques leave whole.
 
 ![Only tensor parallelism splits the activations](../assets/diagrams/tp-split.svg)
 
-Tensor parallelism removes that limit. It cuts each weight matrix into pieces, gives
-every GPU one piece of every layer for good, and has the GPUs compute each layer
-together. This module builds it from a single matrix product up to a transformer, trains
-with it, and then uses it for the job it is best at, which is serving a model too large
-for one GPU.
+<sub><b>Figure 1.</b> What one GPU holds under data parallelism, ZeRO-3 and tensor parallelism. A full bar is the whole of that kind of state and a short bar is a 1/N share. Tensor parallelism is the only one of the three that shortens the bar for activations.</sub>
 
 ## Skill map
 
-What this module teaches, one line per skill. Rate yourself on each before you
-start and again at the end: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
+This module teaches the skills below. Rate yourself on each one before you
+start and again when you finish: `0` never heard of it, `3` can do it with this page open, `5` could teach it.
 
 | | By the end you can |
 |---|---|
-| 1 | Split a matrix product by columns and by rows and name the collective each needs |
-| 2 | Explain why columns then rows gives two layers for one all-reduce |
+| 1 | Split a matrix product by columns and by rows, and name the collective each needs |
+| 2 | Explain why columns then rows runs two layers for one all-reduce |
 | 3 | Apply the split to attention and to the feed-forward network |
 | 4 | Count the all-reduces in a model and say why they cannot be overlapped |
 | 5 | Compare what data parallelism, ZeRO-3 and tensor parallelism each divide |
@@ -31,7 +38,9 @@ start and again at the end: `0` never heard of it, `3` can do it with this page 
 
 ## Where it fits
 
-There are three ways to spread a model across GPUs, and they cut along different lines.
+Tensor parallelism is the only way to spread a model across GPUs that works inside a
+single layer. The table below compares the three ways by what each GPU holds and what
+is divided.
 
 | | What each GPU holds | What is divided |
 |---|---|---|
@@ -39,32 +48,34 @@ There are three ways to spread a model across GPUs, and they cut along different
 | Splitting by layer | some of the layers, all of each one | the depth of the model |
 | Tensor parallelism | a slice of every layer | the width of every layer |
 
-Splitting by layer does nothing when one layer is too large on its own. In a model with
-hundreds of billions of parameters, a single projection matrix can be bigger than a
-GPU. Tensor parallelism is sometimes called intra-layer model parallelism for this
-reason: it is the one that works inside a layer.
+Splitting by layer does not help when one layer is too large on its own. In a model with
+hundreds of billions of parameters, a single projection matrix can be larger than the
+memory of one GPU. Tensor parallelism is also called intra-layer model parallelism for
+this reason.
 
-One cut pays four times. A GPU that holds a slice of a weight matrix computes gradients
-only for that slice, and its optimizer keeps notes only for that slice. So weights,
-gradients and optimizer state all shrink together. And because each GPU produces only
-its share of a split layer's output, the activations inside those layers shrink too.
+One cut saves memory in four places. A GPU that holds a slice of a weight matrix
+computes gradients only for that slice, and its optimizer keeps state only for that
+slice. Weights, gradients and optimizer state therefore shrink together. Each GPU also
+produces only its share of the output of a split layer, so the activations inside those
+layers shrink too.
 
-Sharding the stored state, as ZeRO-3 does, also leaves each GPU with a fraction of the
-weights. The difference is in how a layer gets used. ZeRO-3 rebuilds the whole layer on
-every GPU before running it, which moves a lot of data but can be started early and
-allowed to take its time. Tensor parallelism never rebuilds a layer. It moves less
-data, far more often, and nothing can go on until each exchange has finished.
+ZeRO-3, the third stage of the Zero Redundancy Optimizer (ZeRO), also leaves each GPU
+with a fraction of the weights. The difference lies in how a layer runs. ZeRO-3 rebuilds
+the whole layer on every GPU before running it. That moves a lot of data, but the
+transfer can start early and take its time. Tensor parallelism never rebuilds a layer.
+It moves less data far more often, and nothing proceeds until each exchange finishes.
 
-That is why the wiring matters here more than anywhere else. Inside one server the GPUs
-are usually joined directly by NVLink. Between servers the path is a network such as
-InfiniBand or Ethernet, which is slower. Tensor parallelism belongs on the fast links.
+The link between the GPUs therefore matters more here than for the other techniques.
+Inside one machine the GPUs are usually joined directly by NVLink. Between machines the
+path is a network such as InfiniBand or Ethernet, which is slower. Tensor parallelism
+belongs on the fast links.
 
-## Tensor parallelism for one matrix product
+## One matrix product
 
-A linear layer computes `Y = X W`. Matrix multiplication is where nearly all the work in
-a neural network goes, so if this one product can be split, almost everything can.
-
-The example throughout is a 4 by 2 input and a 2 by 2 weight:
+A single matrix product can be split across GPUs in two ways: by the columns of the
+weight or by its rows. A linear layer computes `Y = X W`, and matrix multiplication is
+where nearly all the work in a neural network goes. If this one product can be split,
+almost everything can. The example throughout is a 4 by 2 input and a 2 by 2 weight:
 
 ```text
 X = [0, 1]        W = [10, 30]        Y = X W = [ 20,  40]
@@ -73,29 +84,38 @@ X = [0, 1]        W = [10, 30]        Y = X W = [ 20,  40]
     [6, 7]                                      [200, 460]
 ```
 
-There are two ways to hand half of `W` to each of two GPUs.
+The two subsections give half of `W` to each of two GPUs, first by columns and then by
+rows.
 
 ### Split by columns
 
-Cut `W` into its columns and give one to each GPU. A column of `W` produces a column of
-`Y`, and to compute it a GPU needs every column of `X`.
+A column split gives every GPU the whole input and leaves one slice of the output on
+each GPU, as Figure 2 shows. Cut `W` into its columns and give one to each GPU. A
+column of `W` produces a column of `Y`, and to compute it a GPU needs every column of
+`X`.
 
 ![Split the weights by columns and the outputs sit side by side](../assets/diagrams/tp-column.svg)
 
-So the input is **broadcast**: every GPU gets all of it. Each GPU multiplies, and the
-results are placed side by side with an **all-gather**. If only one GPU needs the
-answer, a plain gather to that GPU is enough.
+<sub><b>Figure 2.</b> The 4 by 2 example with `W` split by columns across two GPUs. The input is broadcast, each GPU multiplies all of it by one column of `W`, and an all-gather places the two output columns side by side. Amber arrows use the network.</sub>
+
+The input is therefore **broadcast**: every GPU receives all of it. Each GPU multiplies,
+and an **all-gather** places the results side by side on every GPU. If only one GPU
+needs the answer, a plain gather to that GPU is enough.
 
 ### Split by rows
 
-Cut `W` into its rows instead. A row of `W` only ever multiplies the matching column of
-`X`, so each GPU needs just that column.
+A row split gives every GPU one slice of the input and leaves a partial sum of the whole
+output on each GPU, as Figure 3 shows. Cut `W` into its rows. A row of `W` only
+multiplies the matching column of `X`, so each GPU needs only that column.
 
 ![Split the weights by rows and the outputs have to be added](../assets/diagrams/tp-row.svg)
 
-So the input is **scattered**: every GPU gets one slice. Each GPU's product is the full
-size of `Y`, but it is only part of the true value. The parts are added with an
-**all-reduce**, or a plain reduce if one GPU needs the answer.
+<sub><b>Figure 3.</b> The 4 by 2 example with `W` split by rows across two GPUs. The input is scattered, each GPU multiplies one column of `X` by one row of `W`, and an all-reduce adds the two full-size partial results. Amber arrows use the network.</sub>
+
+The input is therefore **scattered**: every GPU receives one slice. The product on each
+GPU has the full size of `Y`, but it is only part of the true value. An **all-reduce**
+adds the parts, or a plain reduce if only one GPU needs the answer. The table below
+sets the two splits side by side.
 
 | | Column split | Row split |
 |---|---|---|
@@ -106,97 +126,116 @@ size of `Y`, but it is only part of the true value. The parts are added with an
 
 ## Two layers, one all-reduce
 
-A real network stacks layers. Take a feed-forward network, `Y2 = f(X W1) W2`, where `f`
-is an activation applied element by element.
+Two stacked layers need only one all-reduce when the first is split by columns and the
+second by rows. Take a feed-forward network, `Y2 = f(X W1) W2`, where `f` is an
+activation applied element by element. If both layers are split by columns, there is a
+collective after each one, because the output of the first layer has to be all-gathered
+before the second layer can begin.
 
-Split both layers by columns and there is a collective after each: the first layer's
-output has to be all-gathered before the second layer can begin.
-
-That is unnecessary. A column split leaves its output sliced across the GPUs, and a row
-split wants its input sliced across the GPUs. Put them in that order and they fit.
+That all-gather is unnecessary. A column split leaves its output sliced across the GPUs,
+and a row split takes its input sliced across the GPUs. In that order the two fit, as
+Figure 4 shows.
 
 ![Columns first, rows second, and one all-reduce for two layers](../assets/diagrams/tp-mlp.svg)
 
-The first layer's output never leaves the GPU that computed it. The activation function
-is applied in place, on each slice. The only communication is one all-reduce after the
-second layer.
+<sub><b>Figure 4.</b> A two-layer network on two GPUs, with the first weight split by columns and the second by rows. The slice of the first output that a GPU computes is the slice of input its second layer needs, so the only exchange after the broadcast is one all-reduce (amber).</sub>
 
-The order matters. Cut the first layer by rows and the second by columns, and the full
-output of the first layer has to be summed across GPUs before the second can use it.
+The output of the first layer never leaves the GPU that computed it. The activation
+function is applied in place, on each slice. The only communication is one all-reduce
+after the second layer.
+
+The order matters, and Figure 5 compares the two orders. If the first layer is cut
+by rows and the second by columns, the full output of the first layer has to be summed
+across GPUs before the second layer can use it. That order pays for an all-reduce in the
+middle and an all-gather at the end.
 
 ![The order of the two cuts decides how often the GPUs talk](../assets/diagrams/tp-order.svg)
 
-## Tensor parallelism in a transformer
+<sub><b>Figure 5.</b> Two layers, `Y = X W1` then `Z = Y W2`, split in both orders on two GPUs. Amber steps use the network. Columns then rows needs a broadcast and one all-reduce. Rows then columns needs a scatter, an all-reduce between the layers and an all-gather at the end.</sub>
+
+## Inside a transformer
+
+A transformer block needs two all-reduces under tensor parallelism: one after attention
+and one after the feed-forward network. Both halves of the block follow the pattern of
+columns first and rows second.
 
 ### Attention
 
-Attention projects its input into queries, keys and values, cuts the result into heads,
-runs attention inside each head, joins the heads back together, and applies an output
-projection.
-
-The heads are independent. A head only ever uses its own queries, keys and values. So
-split the three projections by columns along head boundaries, and each GPU owns whole
-heads. It can run attention for them, softmax included, with no help from anyone.
+Attention splits along its heads, because the heads are independent. Attention projects
+its input into queries, keys and values, cuts the result into heads, runs attention
+inside each head, joins the heads and applies an output projection. A head only uses its
+own queries, keys and values. If the three projections are split by columns along head
+boundaries, each GPU owns whole heads and runs attention for them, softmax included,
+with no communication (Figure 6).
 
 ![Attention heads are already independent](../assets/diagrams/tp-attention.svg)
 
-The output projection takes the joined heads back to the model's width. Each GPU has
-only its own heads, so that projection is split by rows, and one all-reduce at the end
-of the attention block sums the pieces.
+<sub><b>Figure 6.</b> Attention on two GPUs with one head each. The query, key and value projections are split by columns, each GPU runs attention for its own head, and the output projection is split by rows. Nothing is exchanged until the single all-reduce (amber) after the output projection.</sub>
+
+The output projection takes the joined heads back to the width of the model. Each GPU
+has only its own heads, so that projection is split by rows. One all-reduce at the end
+of attention sums the pieces.
 
 ### The whole block
 
-The feed-forward network is the two-layer case. Together that makes two all-reduces per
-transformer block.
+The feed-forward network is the two-layer case above, so the block has two all-reduces
+in total. Figure 7 marks which parts hold a slice and which hold everything. The
+layer norms and the residual additions stay whole on every GPU. They are small, and they
+work on the full hidden vector, which each all-reduce hands back to every GPU.
 
 ![Two all-reduces per transformer block](../assets/diagrams/tp-block.svg)
 
-The layer norms and the residual additions stay whole on every GPU. They are small, and
-they work on the full hidden vector, which is exactly what each all-reduce has just
-produced.
+<sub><b>Figure 7.</b> One transformer block under tensor parallelism. Filled boxes hold a slice of a layer and outlined boxes hold all of it. The two amber boxes are the all-reduces, one after attention and one after the feed-forward network.</sub>
 
 ### Sequence parallelism
 
+Sequence parallelism removes the last full copy that tensor parallelism leaves on every
+GPU. Between split regions every GPU still holds the full hidden vector for every token,
+because layer norm and the residual addition work across the whole width. As
+Figure 8 shows, the row-split layer ends with a reduce-scatter along the token
+dimension, so each GPU receives the summed output for 1/N of the tokens. Layer norm
+works one token at a time and runs on that share. An all-gather brings the tokens back
+together before the next column-split layer. A reduce-scatter and an all-gather
+together move the same volume as the all-reduce they replace.
+
 ![Sequence parallelism splits the tokens between split layers](../assets/diagrams/tp-sequence.svg)
 
-Between split regions every GPU still holds the full hidden vector for every token,
-because layer norm and the residual addition work across the whole width. Sequence
-parallelism removes that copy. The row-split layer ends with a reduce-scatter along the
-token dimension, so each GPU receives the summed output for 1/N of the tokens. Layer
-norm works one token at a time and runs on that share. An all-gather brings the tokens
-back together just before the next column-split layer. A reduce-scatter and an
-all-gather move the same volume as the all-reduce they replace.
+<sub><b>Figure 8.</b> The feed-forward half of a block with sequence parallelism on two GPUs. Outlined boxes hold 1/N of the tokens at full width, and filled boxes hold all tokens at 1/N width. An all-gather before the column split and a reduce-scatter after the row split (both amber) take the place of the all-reduce.</sub>
 
 ## What it costs
 
-Tensor parallelism reduces memory by communicating more often, and in larger amounts,
-than anything before it.
+Tensor parallelism pays for its memory saving with communication inside every layer.
+Three properties of that communication set the price:
 
 - **How often:** Data parallelism synchronizes once per step. Tensor parallelism
   synchronizes after every split region of every layer.
-- **How much:** Each all-reduce carries an activation, whose size is the batch size
-  times the sequence length times the hidden size.
-- **When:** This is the one that hurts.
+- **How much:** Each all-reduce carries an activation. Its size is the batch size times
+  the sequence length times the hidden size.
+- **When:** Each all-reduce runs while the computation waits for it. This property costs
+  the most.
+
+Figure 9 shows why the timing matters. A gradient in data parallelism travels
+while the backward pass continues, because nothing waits for it. In tensor parallelism
+the next operation needs the summed output, so the GPU has nothing useful to do until
+the all-reduce returns. The communication is on the critical path, the chain of
+operations that sets the length of the step.
 
 ![A tensor-parallel all-reduce cannot hide](../assets/diagrams/tp-critical-path.svg)
 
-A gradient in data parallelism can travel while the backward pass carries on, because
-nothing is waiting for it. Here the very next operation needs the summed output. Until
-the all-reduce returns the GPU has nothing useful to do. The communication is on the
-critical path.
+<sub><b>Figure 9.</b> Timelines of one step under data parallelism and under tensor parallelism. Amber bars are all-reduces. In data parallelism the gradients travel while the backward pass continues. In tensor parallelism every layer stops until its own all-reduce returns.</sub>
 
-So tensor parallelism is used at a modest degree, usually the eight or so GPUs inside
-one machine, joined by the fastest link available. It is not stretched across a
-datacenter network.
-
-It is still worth having, for two reasons. It is the only one of the three that helps
-when a single layer is too big. And because it slices the activations as well as the
-weights, it frees memory that can go to a larger batch.
+Tensor parallelism is therefore used at a modest degree, usually the eight or so GPUs
+inside one machine, joined by the fastest link available. It is not stretched across a
+datacenter network. It is still worth its cost for two reasons. It is the only one of
+the three ways that helps when a single layer is too large. It also slices the
+activations as well as the weights, which frees memory for a larger batch.
 
 ## Notebook 1, tensor parallelism from scratch
 
 [`01_tensor_parallelism_from_scratch.ipynb`](01_tensor_parallelism_from_scratch.ipynb)
-builds all of the above. The scripts are in `src/tp/`.
+builds everything above and measures it: the split product, the two parallel layers, a
+block small enough to count, and a 1B training run. The scripts are in
+`src/tp/`.
 
 ```bash
 cd 06-tensor-parallelism/src/tp
@@ -207,10 +246,10 @@ uv run python -m torch.distributed.run --nproc_per_node 2 inspect_splits.py
 uv run python -m torch.distributed.run --nproc_per_node 8 measure_allreduce.py
 ```
 
-### The matrix product, on two GPUs
+### The matrix product on two GPUs
 
-`matmul.py` runs the 4 by 2 example with real collectives. Under the row split, the two
-ranks compute
+`matmul.py` runs the 4 by 2 example with real collectives and checks every split against
+the unsplit product. Under the row split, the two ranks compute
 
 ```text
 rank 0: [[0, 0], [20, 60], [40, 120], [60, 180]]
@@ -222,8 +261,8 @@ product computed on one GPU. The script asserts that all three splits match.
 
 ### The two layers
 
-`layers.py` turns the splits into replacements for `nn.Linear`. Each keeps one slice of
-an ordinary layer's weight:
+`layers.py` turns the two splits into replacements for `nn.Linear`. Each keeps one slice
+of the weight of an ordinary layer:
 
 ```python
 class ColumnParallelLinear(nn.Module):
@@ -237,8 +276,8 @@ class RowParallelLinear(nn.Module):
         return out if self.bias is None else out + self.bias      # the bias is added once, after the sum
 ```
 
-The two helper functions carry the communication, and each does its work in one
-direction only.
+Two helper functions carry the communication, and each works in one direction only, as
+the table below shows.
 
 | Function | Forward | Backward |
 |---|---|---|
@@ -246,30 +285,36 @@ direction only.
 | `ReduceFromParallel`, after a row split | all-reduce the output | nothing |
 
 The backward all-reduce is easy to miss. The same input feeds a different slice of the
-weights on every GPU, and each slice returns only its own piece of that input's
-gradient. The true gradient is the sum.
+weights on every GPU, and each slice returns only its own piece of the gradient of that
+input. The true gradient is the sum.
 
 ### A block you can count
 
-`tiny_block.py` splits a block with a hidden size of 4, two heads and a feed-forward
-width of 16 across two GPUs. The whole block has 228 parameters. Each GPU ends up with
-124: the matrices halve exactly, and the two layer norms and one bias stay whole. The
-output matches the unsplit block to floating-point rounding.
-[`WALKTHROUGH.md`](WALKTHROUGH.md) does the same block by hand.
+`tiny_block.py` shows that a split block keeps slightly more than its 1/N share on each
+GPU. It splits a block with a hidden size of 4, two heads and a feed-forward width of 16
+across two GPUs. The whole block has 228 parameters and each GPU ends up with 124: the
+matrices halve exactly, and the two layer norms and one bias stay whole. The output
+matches the unsplit block to floating-point rounding.
+[`WALKTHROUGH.md`](WALKTHROUGH.md) computes the same block by hand.
 
 ### Training a 1B model
 
-`train.py` builds a GPT, swaps every block for its split version, and trains it. Every
-rank gets the same batch, and nothing synchronizes gradients at the end of the step.
+`train.py` shows that tensor parallelism lowers memory at every degree and shortens the
+step by far less than the degree. It builds a GPT, swaps every block for its split
+version, and trains it. Every rank gets the same batch, and nothing synchronizes
+gradients at the end of the step. The table below has one row per degree, and
+Figure 10 plots the same runs.
 
 | degree | share of the weights | peak GB per GPU | forward ms | backward ms | update ms | ms per step | time inside all-reduce | final loss |
 |---|---|---|---|---|---|---|---|---|
 | TP=1 | 100% | 19.4 | 19 | 34 | 50 | 103 | 0% | 4.456 |
-| TP=2 | 52% | 10.0 | 19 | 31 | 27 | 76 | 20% | 4.456 |
-| TP=4 | 27% | 5.3 | 20 | 40 | 15 | 75 | 28% | 4.456 |
-| TP=8 | 15% | 3.0 | 23 | 40 | 9 | 72 | 39% | 4.456 |
+| TP=2 | 52% | 10.0 | 19 | 33 | 26 | 78 | 20% | 4.456 |
+| TP=4 | 27% | 5.3 | 19 | 35 | 15 | 68 | 28% | 4.456 |
+| TP=8 | 15% | 3.0 | 27 | 36 | 9 | 72 | 44% | 4.456 |
 
 ![Memory, step time, network share and loss at each degree](../assets/results/06-tensor-parallelism/01_tensor_parallelism_from_scratch-1.png)
+
+<sub><b>Figure 10.</b> Training the 1B model on this machine at each TP degree: peak memory per GPU, time per step, share of the step inside all-reduce, and loss. From TP=1 to TP=8, peak memory falls from 19.4 GB to 3.0 GB per GPU, the step gets 1.4x shorter, the all-reduce share rises to 44%, and the loss does not change.</sub>
 
 - **The loss is identical at every degree:** Splitting a layer across GPUs does not
   change what the layer computes.
@@ -278,46 +323,51 @@ rank gets the same batch, and nothing synchronizes gradients at the end of the s
 - **Step time improves by far less than the degree:** The optimizer update shrinks,
   because each rank updates only its own weights. The forward and backward passes do
   not: the smaller matmuls are paid for in all-reduces, which by TP=8 are
-  39% of the step. The shortest step was at
-  TP=8, 1.4x shorter than one GPU.
+  44% of the step. The shortest step was at
+  TP=4, 1.5x shorter than one GPU.
   At TP=8 it is 1.4x shorter, not 8x.
 
 ### Which weights are split
 
-`inspect_splits.py` lists every tensor of one block with its shape in the whole block
-and on one GPU. The six matrices are cut. The four layer-norm vectors and the down
-projection's bias are kept whole, and inside a block they are a rounding error. What
-keeps a GPU's share of the model above 1/N is outside the blocks: the embeddings and the
-output head.
+`inspect_splits.py` shows that the split reaches every matrix of a block and none of its
+small vectors. It lists each tensor of one block with its shape in the whole block and
+on one GPU. The six matrices are cut. The four layer-norm vectors and the bias of the
+down projection stay whole, and inside a block they are a negligible share. What keeps
+the share of the model on one GPU above 1/N sits outside the blocks: the embeddings and
+the output head.
 
 ### What one all-reduce costs
 
-`measure_allreduce.py` times a single all-reduce at several payload sizes.
+`measure_allreduce.py` times a single all-reduce at several payload sizes on this
+machine. Read down a column of the table below to see how the time grows with the
+payload.
 
 | payload | TP=2, microseconds | TP=8, microseconds |
 |---|---|---|
-| 1 thousand elements | 94 | 124 |
-| 64 thousand elements | 62 | 138 |
-| this model, 4 x 255 tokens x 2048 | 110 | 193 |
-| a larger model, 8 x 2048 tokens x 4096 | 878 | 1,353 |
+| 1 thousand elements | 68 | 157 |
+| 64 thousand elements | 63 | 141 |
+| this model, 4 x 255 tokens x 2048 | 110 | 194 |
+| a larger model, 8 x 2048 tokens x 4096 | 883 | 1,348 |
 
-A small all-reduce is not free: there is a fixed price for starting a collective. Then
-it sets the all-reduce against the piece of math it follows.
+A small all-reduce is not free, because starting a collective has a fixed price. The
+script then compares the all-reduce with the matrix multiplication (matmul) it follows,
+the up projection of the feed-forward network. In the last column of the next table, a
+value above 1.0x means the all-reduce takes longer than the matmul.
 
 | degree | up projection on one rank, microseconds | all-reduce of the block output, microseconds | all-reduce against the matmul |
 |---|---|---|---|
-| TP=2 | 152 | 109 | 0.7x |
-| TP=8 | 59 | 155 | 2.7x |
+| TP=2 | 153 | 114 | 0.7x |
+| TP=8 | 56 | 159 | 2.8x |
 
 The matmul gets cheaper as the degree rises, because each rank multiplies by a narrower
 slice. The all-reduce carries the same full-width output across more ranks. That ratio
 is why efficiency falls with the degree.
 
-### The same thing with PyTorch
+### The PyTorch version
 
-PyTorch ships this as
+PyTorch ships tensor parallelism as
 [`torch.distributed.tensor.parallel`](https://docs.pytorch.org/docs/stable/distributed.tensor.parallel.html).
-The split is described as a plan:
+A plan names the layers to split by columns and the layers to split by rows:
 
 ```python
 model = parallelize_module(model, mesh, {"up": ColwiseParallel(), "down": RowwiseParallel()})
@@ -326,7 +376,8 @@ model = parallelize_module(model, mesh, {"up": ColwiseParallel(), "down": Rowwis
 ## Notebook 2, tensor parallelism for inference
 
 [`02_tensor_parallelism_for_inference.ipynb`](02_tensor_parallelism_for_inference.ipynb)
-uses it where it matters most.
+applies tensor parallelism to serving a model too large for one GPU. It measures how the
+degree trades the latency of one request against the throughput of the machine.
 
 ```bash
 cd 06-tensor-parallelism/src/inference
@@ -338,40 +389,46 @@ The second command launches 8 ranks with a degree of 4, which makes two replicas
 
 ### Why inference is different
 
-Serving has no gradients and no optimizer, so state sharding has only the weights to
-work with, and gathering a layer for every token is far too slow. A copy of the model on
-every GPU does not help when one copy does not fit.
+For serving, tensor parallelism is the only technique on this page that fits a model too
+large for one GPU. Serving has no gradients and no optimizer, so state sharding has only
+the weights to work with, and gathering a layer for every token is far too slow. A copy
+of the model on every GPU does not help when one copy does not fit. Tensor parallelism
+splits the model across a group permanently. It is also the only technique here that
+makes a single request finish sooner, because every GPU in the group works on that same
+request.
 
-Tensor parallelism splits the model across a group for good. It also does something
-nothing else here does: it makes a single request finish sooner, because every GPU in
-the group is working on that same request.
-
-A server holds two things, the weights and the KV cache, which is the keys and values
-each layer keeps so that later tokens can reuse them. Tensor parallelism divides both.
-The cache is divided because each GPU only caches the heads it owns.
+An inference server holds two things in GPU memory: the weights and the key-value (KV)
+cache, the keys and values each layer keeps so that later tokens can reuse them. Tensor
+parallelism divides both. The KV cache is divided because each GPU caches only the heads
+it owns.
 
 ### The model
 
 The notebook builds a model with the shape of Qwen2.5-72B: 80 layers, a hidden size of
-8192, 64 attention heads sharing 8 key and value heads. Its weights are random, since
-memory and timing depend on the shapes and not on the values, and it is built one slice
-at a time so there is nothing to download and no rank ever holds the whole thing. In
-bf16 it is 133 GB. The cards here have 79 GB.
+8192, and 64 attention heads that share 8 key and value heads. Its weights are random,
+because memory and timing depend on the shapes and not on the values. It is built one
+slice at a time, so there is nothing to download and no rank ever holds the whole model.
+In bf16, which stores each value in 2 bytes, the weights take 133 GB. Each
+GPU here has 79 GB.
 
 ### Across 2, 4 and 8 GPUs
 
-On one GPU it does not load. Split across a group:
+The model does not load on one GPU, and a group that loads it does not always have room
+to serve it. The table below gives the memory and the time to the first token for a
+single group at each degree, and Figure 11 plots them.
 
 | degree | weights per GPU | free per GPU | first token | serving load |
 |---|---|---|---|---|
-| TP=2 | 68 GB | 11 GB | 372 ms | loads, cannot serve |
+| TP=2 | 68 GB | 11 GB | 371 ms | loads, cannot serve |
 | TP=4 | 35 GB | 44 GB | 229 ms | serves |
 | TP=8 | 19 GB | 61 GB | 164 ms | serves |
 
-![Where the card goes, and how long one request waits](../assets/results/06-tensor-parallelism/02_tensor_parallelism_for_inference-1.png)
+![Where the GPU memory goes, and how long one request waits](../assets/results/06-tensor-parallelism/02_tensor_parallelism_for_inference-1.png)
+
+<sub><b>Figure 11.</b> One tensor-parallel group serving the 133 GB model on this machine: the memory of one GPU, and the time to the first token of one request. At TP=2 the weights take 68 GB of each 79 GB GPU. The first token takes 371 ms at TP=2 and 164 ms at TP=8.</sub>
 
 - **Loading is not serving:** At the smallest degree that fits, the weights fill the
-  card. There is no room left for the KV cache of a real batch.
+  GPU. There is no room left for the KV cache of a real batch.
 - **Latency falls as the degree rises:** Each GPU multiplies smaller matrices for the
   same request.
 - **It does not fall in proportion:** The two all-reduces per layer are still there,
@@ -379,35 +436,42 @@ On one GPU it does not load. Split across a group:
 
 ### Eight GPUs, three ways
 
+The same GPUs can form one large group or several small ones, as Figure 12 shows.
+Each group holds a full copy of the model and serves different requests.
+
 ![Tensor parallel inside a group, replicas across groups](../assets/diagrams/tp-layout.svg)
 
-The same GPUs can be one large group or several small ones, each holding a full copy of
-the model and serving different requests.
+<sub><b>Figure 12.</b> Eight GPUs arranged as two replicas of the model, each split four ways. One request is split across the GPUs of a group, with an all-reduce on every layer (amber). Different requests go to different replicas.</sub>
+
+The table below gives the latency and the throughput of each plan, and Figure 13
+plots them.
 
 | plan | first token | tokens per second | serving load |
 |---|---|---|---|
-| 1 x TP=8 | 164 ms | 7,798 | serves |
-| 2 x TP=4 | 231 ms | 10,238 | serves |
-| 4 x TP=2 | 376 ms | 11,995 | loads, cannot serve |
+| 1 x TP=8 | 164 ms | 7,806 | serves |
+| 2 x TP=4 | 230 ms | 10,278 | serves |
+| 4 x TP=2 | 376 ms | 12,018 | loads, cannot serve |
 
 ![Latency and throughput for each plan](../assets/results/06-tensor-parallelism/02_tensor_parallelism_for_inference-2.png)
 
-The two columns move in opposite directions. A large group answers each request fastest
-and works on one batch at a time. Small groups are slower per request and there are more
-of them, so the total goes up.
+<sub><b>Figure 13.</b> 8 GPUs on this machine serving the 133 GB model under each plan: the time to the first token of one request, and the tokens per second of all replicas together. Smaller groups make each request wait longer and raise the total throughput: 1 x TP=8 gives 164 ms and 7,806 tokens per second, and 4 x TP=2 gives 376 ms and 12,018.</sub>
 
-There is a floor, and the last column shows it. A group has to hold the model with room
-left for its cache. A plan that cannot hold a serving load is not an option, whatever
-its tokens per second.
+The two measures move in opposite directions. A large group answers each request fastest
+and works on one batch at a time. Small groups are slower per request, and there are
+more of them, so the total throughput goes up.
 
-In practice the degree is chosen first, from the latency that has been promised and the
-memory a request needs. Replicas are added after that, until the traffic is covered.
+The last column of the table sets a floor. A group has to hold the model with room left
+for its KV cache. A plan that cannot hold a serving load is not an option, whatever its
+tokens per second. In practice the degree is chosen first, from the promised latency and
+the memory a request needs, and replicas are added after that until the traffic is
+covered.
 
 ## How it combines
 
 Tensor parallelism is rarely used alone. The usual arrangement puts it inside a machine,
-where the link is fast, and puts something that communicates less often between
-machines.
+where the link is fast, and puts a technique that communicates less often between
+machines. The table below compares the three techniques on the properties that decide
+where each one goes.
 
 | | Data parallelism | ZeRO-3 | Tensor parallelism |
 |---|---|---|---|
@@ -420,8 +484,8 @@ machines.
 
 ## Test yourself
 
-Answer each one out loud or on paper before you open it. A question you cannot
-answer points at the section to read again.
+Answer each question aloud or on paper before you open it. If you cannot answer
+one, read the section it comes from again.
 
 <details>
 <summary><b>1.</b> A two-layer network computes `Z = (X W1) W2` on two GPUs. Method A splits `W1` by columns and `W2` by rows. Method B splits `W1` by rows and `W2` by columns. Which collectives does each need for the input and the output?</summary>
@@ -433,7 +497,7 @@ Method A: broadcast `X`, and reduce or all-reduce the partial outputs. Method B:
 <details>
 <summary><b>2.</b> In those two methods, how much data has to be exchanged between the layers?</summary>
 
-Method A: none. Each GPU's slice of the first layer's output is exactly what its slice of the second layer needs. Method B: the first layer leaves partial sums, and the second needs the whole result on both GPUs, so the intermediate activation has to be all-reduced.
+Method A: none. The slice of the first layer's output on each GPU is the input its slice of the second layer needs. Method B: the first layer leaves partial sums, and the second layer needs the whole result on both GPUs, so the activations between the layers have to be all-reduced.
 
 </details>
 
@@ -447,14 +511,14 @@ The activations. Under ZeRO-3 every GPU still runs each layer in full. Under ten
 <details>
 <summary><b>4.</b> A model has 32 layers. How many all-reduces does one forward pass make under tensor parallelism, and why can they not be hidden behind computation?</summary>
 
-64, two per layer. Each one sits between an operation that produces a partial result and the next operation, which needs the sum. There is nothing to compute in the meantime.
+64, two per layer. Each all-reduce sits between an operation that produces a partial result and the next operation, which needs the sum. The GPU has nothing to compute in the meantime.
 
 </details>
 
 <details>
 <summary><b>5.</b> Why is tensor parallelism usually limited to the GPUs inside one machine?</summary>
 
-It communicates on every layer and has to wait each time, so it needs the fastest link there is. Across a datacenter network every one of those waits would be long.
+It communicates on every layer and has to wait each time, so it needs the fastest link available. Across a datacenter network each of those waits is long.
 
 </details>
 
@@ -475,13 +539,22 @@ The layer norms, the embeddings and any bias added after an all-reduce are kept 
 ## What to remember
 
 - Tensor parallelism cuts the weight matrices themselves. Every GPU holds a slice of
-  every layer.
+  every layer and a slice of the activations inside it.
 - A column split needs the whole input and yields a slice of the output. A row split
-  needs a slice of the input and yields a partial sum.
-- Columns then rows: two layers for one all-reduce. In a transformer, two all-reduces
-  per block.
-- It is the only strategy that divides activations, and the only one that speeds up a
-  single request.
-- Its all-reduce is on the critical path. Keep the group small and on the fastest link.
+  needs a slice of the input and yields a partial sum. Columns then rows gives two
+  layers for one all-reduce, and a transformer block needs two all-reduces.
+- On this machine, training the 1B model at TP=8 lowers peak memory
+  from 19.4 GB to 3.0 GB per GPU and shortens the
+  step 1.4x, with 44% of
+  the step spent inside all-reduce.
+- Tensor parallelism is the only technique here that divides activations, and the only
+  one that speeds up a single request.
 - For serving, memory sets the smallest group, latency sets the degree, and traffic
   sets the number of replicas.
+
+These results say where tensor parallelism belongs. Use it when a layer or its
+activations do not fit on one GPU, or when one request has to finish sooner. Its
+all-reduce is on the critical path, so keep the group small and on the fastest link, and
+expect the step to shorten by far less than the degree. Every run here
+stays inside one machine with NVLink. How much tensor parallelism loses on a slower
+network between machines is not measured here and needs measurement.

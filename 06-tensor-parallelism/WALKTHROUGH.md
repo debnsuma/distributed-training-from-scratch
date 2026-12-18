@@ -1,10 +1,15 @@
-# Tensor parallelism, a concrete walkthrough with actual numbers
+# Tensor parallelism, a worked example
 
-This page follows one tiny transformer block through tensor parallelism on two GPUs and
-writes out every number on the way. Every value below is computed from the weights shown
-and checked against the same block computed on a single GPU with nothing split.
+A model whose layers do not fit on one GPU needs the weight matrices themselves divided.
+Tensor parallelism (TP) does that: it splits each weight matrix across GPUs, and the
+GPUs compute every layer together. This page follows one tiny transformer block through
+tensor parallelism on two GPUs and writes out every number on the way. The split block
+gives the same output as the block on one GPU, each GPU holds 124 of its 228
+parameters, and the only communication is two all-reduces.
 
-Two notebooks run the same ideas on real GPUs:
+Every value below is computed from the weights shown and checked against the same block
+computed on a single GPU with nothing split. Two notebooks run the same ideas on real
+GPUs:
 [`01_tensor_parallelism_from_scratch.ipynb`](01_tensor_parallelism_from_scratch.ipynb) for
 training and
 [`02_tensor_parallelism_for_inference.ipynb`](02_tensor_parallelism_for_inference.ipynb)
@@ -12,12 +17,14 @@ for serving.
 
 ## What tensor parallelism is
 
-Data parallelism gives every GPU the full model and a different batch. Tensor
-parallelism (TP) splits the individual weight matrices across GPUs. Each GPU holds a
-slice of every layer and computes a partial result. The partial results are then
-combined.
+Tensor parallelism splits the individual weight matrices across GPUs, where data
+parallelism gives every GPU the full model and a different batch. Each GPU holds a slice
+of every layer and computes a partial result. The partial results are then combined.
+Figure 1 and the table below compare the two on two GPUs.
 
 ![Data parallelism copies the model, tensor parallelism cuts it](../assets/diagrams/tp-walk-versus.svg)
+
+<sub><b>Figure 1.</b> Two GPUs under data parallelism and under tensor parallelism. Data parallelism gives each GPU the full model and its own batch, and the GPUs exchange gradients. Tensor parallelism gives each GPU half of the weights and the full batch, and the GPUs exchange activations.</sub>
 
 | | Data parallelism | Tensor parallelism |
 |---|---|---|
@@ -27,16 +34,22 @@ combined.
 | When | once, after the backward pass | inside every layer, during the forward pass |
 
 Tensor parallelism reduces the memory each GPU needs by splitting the model itself.
-ZeRO-3 does that too, in a different way. ZeRO-3 stores a shard of every weight on each
-GPU, but before a layer runs it gathers that layer's weights in full, so every GPU still
-computes the whole layer on its own batch. Tensor parallelism never assembles the layer.
-Each GPU computes with its slice only, which is why the activations inside the layer are
-split as well, and why the GPUs have to talk to each other in the middle of the forward
-pass and not only at its edges.
+ZeRO-3, the third stage of the Zero Redundancy Optimizer (ZeRO), does that too, in a
+different way. ZeRO-3 stores a shard of every weight on each GPU, but before a layer
+runs it gathers the weights of that layer in full, so every GPU still computes the whole
+layer on its own batch. Tensor parallelism never assembles the layer, and each GPU
+computes with its slice only. The activations inside the layer are therefore split as
+well, as Figure 2 shows, and the GPUs have to exchange data in the middle of the
+forward pass and not only at its edges.
 
 ![Only tensor parallelism splits the activations](../assets/diagrams/tp-split.svg)
 
+<sub><b>Figure 2.</b> What one GPU holds under data parallelism, ZeRO-3 and tensor parallelism. A full bar is the whole of that kind of state and a short bar is a 1/N share. Tensor parallelism is the only one of the three that shortens the bar for activations.</sub>
+
 ## The tiny transformer
+
+The example is one transformer block small enough to compute by hand. The table below
+gives its sizes.
 
 | | |
 |---|---|
@@ -47,7 +60,7 @@ pass and not only at its edges.
 | GPUs, the TP degree | 2, called GPU 0 and GPU 1 |
 
 The block is layer norm, attention, a residual add, layer norm, a feed-forward network
-(FFN) and a second residual add. There is no vocabulary projection on this page: the
+(FFN) and a second residual add. There is no vocabulary projection on this page. The
 block stops at its own output, because the output head adds nothing new to the split.
 
 A weight is written with one row per input feature and one column per output feature,
@@ -62,32 +75,34 @@ x =
 
 ## The two ways to split a weight
 
-Tensor parallelism uses two complementary cuts.
+Tensor parallelism uses two complementary cuts. A cut by columns divides the output of a
+layer, and a cut by rows divides its input.
 
 ### By columns
 
-Split the weight matrix along its columns. Each GPU gets a vertical slice. A 4 x 16
-weight becomes two 4 x 8 weights: GPU 0 gets `W[:, 0:8]` and GPU 1 gets `W[:, 8:16]`.
-
-The input `x` is the same on both GPUs. The output is split: each GPU produces half of
-the output dimensions.
+A column split gives each GPU a vertical slice of the weight matrix. A 4 x 16 weight
+becomes two 4 x 8 weights: GPU 0 gets `W[:, 0:8]` and GPU 1 gets `W[:, 8:16]`. The input
+`x` is the same on both GPUs. The output is split: each GPU produces half of the output
+dimensions, as Figure 3 shows. The picture uses whole numbers small enough to
+multiply mentally, and the rule is the same at any size.
 
 ![Split the weights by columns and the outputs sit side by side](../assets/diagrams/tp-column.svg)
 
-The picture uses whole numbers small enough to multiply in your head. The rule is the
-same at any size: every GPU needs all of `x`, and the pieces of the output are laid side
-by side.
+<sub><b>Figure 3.</b> A matrix product with the weight split by columns across two GPUs. Every GPU needs all of `x` and multiplies it by its own columns of the weight. The pieces of the output are laid side by side. Amber arrows use the network.</sub>
 
 ### By rows
 
-Split the weight matrix along its rows. Each GPU gets a horizontal slice. A 16 x 4
-weight becomes two 8 x 4 weights: GPU 0 gets `W[0:8, :]` and GPU 1 gets `W[8:16, :]`.
-
-The input must be split: each GPU needs only half of the input dimensions. The output is
-partial. It has the full shape on each GPU, but each GPU has computed only part of a sum,
-and the parts have to be added.
+A row split gives each GPU a horizontal slice of the weight matrix. A 16 x 4 weight
+becomes two 8 x 4 weights: GPU 0 gets `W[0:8, :]` and GPU 1 gets `W[8:16, :]`. The input
+must be split: each GPU needs only half of the input dimensions. The output is partial.
+It has the full shape on each GPU, but each GPU has computed only part of a sum, and the
+parts have to be added, as Figure 4 shows.
 
 ![Split the weights by rows and the outputs have to be added](../assets/diagrams/tp-row.svg)
+
+<sub><b>Figure 4.</b> A matrix product with the weight split by rows across two GPUs. Each GPU needs only its own slice of the input and produces a partial result with the full shape of the output. An all-reduce adds the partial results. Amber arrows use the network.</sub>
+
+The table below sets the two cuts side by side.
 
 | | Split by columns | Split by rows |
 |---|---|---|
@@ -98,7 +113,8 @@ and the parts have to be added.
 
 ## Applying it to the feed-forward network
 
-The FFN has two linear layers:
+The feed-forward network takes one cut of each kind: `W1` by columns and `W2` by rows.
+It has two linear layers:
 
 ```text
 FFN(x) = relu(x W1 + b1) W2 + b2
@@ -109,15 +125,22 @@ W2   16 x 4    the down projection, d_ff back to d_model
 b2   4
 ```
 
-### The strategy: W1 by columns, W2 by rows
+### W1 by columns, W2 by rows
+
+This order needs a single all-reduce, as Figure 5 shows. The input is the same on
+both GPUs. `W1` is cut by columns, which needs no communication. The activation is
+applied locally. `W2` is cut by rows, which ends in a sum, and that sum is the one
+all-reduce. After it both GPUs hold the same output again.
 
 ![Columns first, rows second, and one all-reduce for two layers](../assets/diagrams/tp-mlp.svg)
 
-The input is the same on both GPUs. `W1` is cut by columns, which needs no
-communication. The activation is applied locally. `W2` is cut by rows, which ends in a
-sum, and that sum is the one all-reduce. After it both GPUs hold the same output again.
+<sub><b>Figure 5.</b> A two-layer network on two GPUs, with the first weight split by columns and the second by rows. The slice of the first output that a GPU computes is the slice of input its second layer needs, so the only exchange after the broadcast is one all-reduce (amber).</sub>
+
+Figure 6 shows where the two cuts fall on the weights of this block.
 
 ![The two feed-forward weights are cut in different directions](../assets/diagrams/tp-walk-ffn-weights.svg)
+
+<sub><b>Figure 6.</b> The two feed-forward weights of the tiny block and the GPU that holds each part. `W1`, 4 x 16, is cut by columns: columns 0 to 7 on GPU 0 and columns 8 to 15 on GPU 1. `W2`, 16 x 4, is cut by rows: rows 0 to 7 on GPU 0 and rows 8 to 15 on GPU 1.</sub>
 
 ### The weights
 
@@ -171,13 +194,18 @@ b2 = [ 0.01, -0.02,  0.03,  0.00]
 
 ## The feed-forward pass, step by step
 
+The pass takes five steps, and only one of them uses the network. Figure 7 shows
+the steps with the shape each GPU holds at each one.
+
 ![The feed-forward network on two GPUs, with every shape](../assets/diagrams/tp-walk-ffn-path.svg)
+
+<sub><b>Figure 7.</b> The feed-forward network of the tiny block on two GPUs, with the shape of every tensor. Each GPU multiplies by its columns of `W1`, applies the activation and multiplies by its rows of `W2` without communication. One all-reduce of a 3 by 4 tensor (amber) then gives both GPUs the sum, and each GPU adds `b2`.</sub>
 
 The worked numbers follow token 0, the first row of `x`: `[ 0.5, -0.3,  0.8,  0.1]`.
 Products are rounded to three places, so a line of them can differ from its total in the
 last digit.
 
-### Step 1: the column-parallel product with W1
+### Step 1: column-split product with W1
 
 Both GPUs receive the same `x`. Each computes `x` times its own eight columns, plus its
 half of `b1`. The result on each GPU is 3 x 8.
@@ -199,7 +227,7 @@ Element 1 uses column 1:
     = -0.033
 ```
 
-Continuing for all eight elements:
+The same arithmetic for all eight elements gives:
 
 ```text
 h0[0] = [ 0.281, -0.033, -0.024,  0.218, -0.087,  0.033,  0.152, -0.161]
@@ -231,12 +259,12 @@ GPU 1 holds h1, hidden dimensions 8 to 15
     [ 0.046, -0.031, -0.108,  0.071,  0.206, -0.004, -0.076,  0.202]
 ```
 
-No communication has happened. Each GPU holds an independent half of the hidden
-representation.
+Nothing has been sent so far. Each GPU holds an independent half of the hidden vector.
 
-### Step 2: the activation, independently
+### Step 2: the activation
 
-ReLU works on one number at a time, so each GPU applies it to its own half.
+ReLU works on one number at a time, so each GPU applies it to its own half
+independently.
 
 ```text
 GPU 0, token 0
@@ -250,7 +278,7 @@ GPU 1, token 0
   set to zero: position 5
 ```
 
-### Step 3: the row-parallel product with W2
+### Step 3: row-split product with W2
 
 Each GPU multiplies its 8-dimensional activation by its 8 x 4 slice of `W2`. The result
 is 3 x 4, the full output shape, but it is a partial output.
@@ -291,10 +319,10 @@ GPU 1 computes `y1 = a1 W2[8:16, :]`. Its element 0:
 y1[0] = [ 0.000,  0.093,  0.004,  0.052]      partial, not final
 ```
 
-### Step 4: the all-reduce combines the partial results
+### Step 4: the all-reduce
 
-This is the communication step of tensor parallelism. Both GPUs hold a partial output
-and the two must be summed.
+This step is the only communication in the feed-forward network. Both GPUs hold a
+partial output, and the all-reduce sums the two.
 
 ```text
 GPU 0 has   y0[0] = [ 0.001,  0.036,  0.038,  0.011]
@@ -307,7 +335,9 @@ after the all-reduce, both GPUs have
 Each GPU contributes 4 values per token and ends up with 4 values per token. The
 collective runs once for all three tokens together, so it carries 3 x 4 = 12 values.
 
-### Step 5: add the bias, identically on both GPUs
+### Step 5: add the bias
+
+Both GPUs add the same `b2` to the same sum, so their outputs stay identical.
 
 ```text
 y[0] + b2 = [ 0.001,  0.128,  0.042,  0.063] + [ 0.01, -0.02,  0.03,  0.00]
@@ -315,7 +345,7 @@ y[0] + b2 = [ 0.001,  0.128,  0.042,  0.063] + [ 0.01, -0.02,  0.03,  0.00]
 ```
 
 The same FFN computed on one GPU with nothing split gives, for token 0,
-`[ 0.011,  0.108,  0.072,  0.063]`. They match. For all three tokens:
+`[ 0.011,  0.108,  0.072,  0.063]`. The two results match. For all three tokens:
 
 ```text
     [ 0.011,  0.108,  0.072,  0.063]
@@ -348,24 +378,31 @@ exactly what an all-reduce computes. In between, the activation touches one numb
 time, so nothing has to move.
 
 Communication happens once, at the end of the FFN, and not between its operations. The
-reverse order would not work this way: cutting `W1` by rows would need the sum before
-the activation could run.
+reverse order does not work this way: cutting `W1` by rows needs the sum before the
+activation can run. Figure 8 compares the two orders. With columns first, the input
+is broadcast, each GPU keeps its slice of the hidden vector to itself, and one
+all-reduce finishes the job. With rows first, the input is scattered, an all-reduce has
+to rebuild the whole hidden vector in the middle, and the output slices then need an
+all-gather.
 
 ![The order of the two cuts decides how often the GPUs talk](../assets/diagrams/tp-order.svg)
 
-With columns first, the input is broadcast, each GPU keeps its slice of the hidden
-vector to itself, and one all-reduce finishes the job. With rows first, the input is
-scattered, an all-reduce has to rebuild the whole hidden vector in the middle, and the
-output slices then need an all-gather.
+<sub><b>Figure 8.</b> Two layers, `Y = X W1` then `Z = Y W2`, split in both orders on two GPUs. Amber steps use the network. Columns then rows needs a broadcast and one all-reduce. Rows then columns needs a scatter, an all-reduce between the layers and an all-gather at the end.</sub>
 
 ## Applying it to attention
 
-Multi-head attention divides naturally along its heads. With 2 heads and 2 GPUs, each
-GPU takes one head.
+Multi-head attention divides along its heads, because a head needs nothing from any
+other head. With 2 heads and 2 GPUs, each GPU takes one head, as Figure 9
+shows.
 
 ![Attention heads are already independent](../assets/diagrams/tp-attention.svg)
 
+<sub><b>Figure 9.</b> Attention on two GPUs with one head each. The query, key and value projections are split by columns, each GPU runs attention for its own head, and the output projection is split by rows. Nothing is exchanged until the single all-reduce (amber) after the output projection.</sub>
+
 ### The structure of attention
+
+Attention computes queries, keys and values, mixes the values inside each head, and
+projects the joined heads:
 
 ```text
 Q = x W_q        3 x 4, read as 2 heads of 3 x 2
@@ -384,10 +421,12 @@ y = O W_o              the output projection, 3 x 4
 
 `W_q`, `W_k` and `W_v` are cut by columns, on the boundary between heads. Columns 0 and
 1 produce head 0 and go to GPU 0. Columns 2 and 3 produce head 1 and go to GPU 1. `W_o`
-is cut by rows the same way: its rows 0 and 1 consume head 0's output, and rows 2 and 3
-consume head 1's.
+is cut by rows the same way: its rows 0 and 1 consume the output of head 0, and rows 2
+and 3 consume the output of head 1. Figure 10 shows the four cuts.
 
 ![Each GPU takes one attention head](../assets/diagrams/tp-walk-attention-weights.svg)
+
+<sub><b>Figure 10.</b> The four attention weights of the tiny block and the GPU that holds each part. `W_q`, `W_k` and `W_v` are cut by columns, so each GPU holds the two columns that produce its head. `W_o` is cut by rows, so each GPU holds the two rows that take the output of its head.</sub>
 
 ```text
 GPU 0, head 0                           GPU 1, head 1
@@ -423,10 +462,11 @@ W_o[2:4, :], on GPU 1
 
 ## The attention pass, step by step
 
-To keep the arithmetic easy to follow, this section feeds `x` straight into attention.
-The layer norm that comes first in the real block is added back in the next section.
+The pass takes four steps, and only the last one uses the network. To keep the
+arithmetic easy to follow, this section feeds `x` straight into attention. The layer
+norm that comes first in the real block returns in the next section.
 
-### Step 1: queries, keys and values for each head
+### Step 1: queries, keys and values
 
 GPU 0 computes `Q0 = x W_q[:, 0:2]`, which is 3 x 2. For token 0:
 
@@ -442,7 +482,7 @@ Q0[0,1]
     = 0.038
 ```
 
-Doing the same for every token, and for keys and values, on both GPUs:
+The same arithmetic for every token, and for keys and values, on both GPUs gives:
 
 ```text
 GPU 0, head 0                           GPU 1, head 1
@@ -463,12 +503,13 @@ V0 =                                    V1 =
 [ 0.064, -0.046]                        [ 0.107, -0.139]
 ```
 
-No communication yet. Each GPU has computed queries, keys and values for its own head.
+Nothing has been sent yet. Each GPU has computed queries, keys and values for its own
+head.
 
-### Step 2: attention scores, independently per head
+### Step 2: attention scores per head
 
-Each GPU compares its queries with its keys and divides by `sqrt(d_k)`. Here `d_k = 2`,
-so the divisor is 1.414.
+Each GPU compares its queries with its keys and divides by `sqrt(d_k)`, independently
+of the other GPU. Here `d_k = 2`, so the divisor is 1.414.
 
 On GPU 0, the scores of token 0 against tokens 0, 1 and 2:
 
@@ -496,14 +537,14 @@ A0, on GPU 0                            A1, on GPU 1
 [ 0.342,  0.333,  0.325]                [ 0.351,  0.321,  0.329]
 ```
 
-The rows are close to uniform, about a third each. That is because these weights are
-small and arbitrary, so the scores are all near zero. A trained model would show sharper
-patterns. The arithmetic would be the same.
+The rows are close to uniform, about a third each. The weights here are small and
+arbitrary, so the scores are all near zero. A trained model shows sharper patterns, and
+the arithmetic is the same.
 
-### Step 3: the attention output, independently per head
+### Step 3: attention output per head
 
-Each GPU mixes its values with its attention weights: `O = A V`, which is 3 x 2. On GPU
-0 for token 0:
+Each GPU mixes its values with its attention weights, again independently: `O = A V`,
+which is 3 x 2. On GPU 0 for token 0:
 
 ```text
 O[0,0] = 0.331 x 0.215 + 0.351 x (-0.110) + 0.319 x 0.064 = 0.053
@@ -519,10 +560,10 @@ O0, on GPU 0                            O1, on GPU 1
 
 Still nothing has been sent. A head needs nothing from any other head.
 
-### Step 4: the output projection, by rows, then the all-reduce
+### Step 4: output projection and all-reduce
 
-Each GPU multiplies its head's output by its two rows of `W_o`. The result is 3 x 4, the
-full width, and partial.
+Each GPU multiplies the output of its head by its two rows of `W_o`. The result is
+3 x 4, the full width, and partial.
 
 GPU 0, token 0, `y0 = O0 W_o[0:2, :]`:
 
@@ -565,36 +606,43 @@ matrix.
 
 ## The full transformer block with tensor parallelism
 
+The whole block needs two all-reduces, one after attention and one after the FFN, and
+everything else runs on each GPU alone. Figure 11 shows which parts of the block
+are split.
+
 ![Two all-reduces per transformer block](../assets/diagrams/tp-block.svg)
 
-Putting the pieces together, in the order the data meets them:
+<sub><b>Figure 11.</b> One transformer block under tensor parallelism. Filled boxes hold a slice of a layer and outlined boxes hold all of it. The two amber boxes are the all-reduces, one after attention and one after the feed-forward network.</sub>
+
+### Where the block communicates
+
+The table below lists the steps of the block in the order the data meets them. Only the
+two all-reduce rows use the network.
 
 | Step | What it does | Split? | Communication |
 |---|---|---|---|
-| Layer norm 1 | normalises the full hidden vector | no, computed in full on both GPUs | none |
+| Layer norm 1 | normalizes the full hidden vector | no, computed in full on both GPUs | none |
 | `W_q`, `W_k`, `W_v` | queries, keys and values | by columns, one head per GPU | none |
 | Attention | scores, softmax, mixing the values | each GPU does its own head | none |
 | `W_o` | the output projection | by rows | none yet, the result is partial |
-| **All-reduce** | sums the partial outputs | | **communication point 1** |
+| All-reduce | sums the partial outputs | | communication point 1 |
 | Add | the residual connection | no, computed in full on both GPUs | none |
-| Layer norm 2 | normalises the full hidden vector | no | none |
+| Layer norm 2 | normalizes the full hidden vector | no | none |
 | `W1` | the up projection | by columns, half the hidden dimensions per GPU | none |
 | ReLU | the activation | each GPU does its own half | none |
 | `W2` | the down projection | by rows | none yet, the result is partial |
-| **All-reduce** | sums the partial outputs | | **communication point 2** |
+| All-reduce | sums the partial outputs | | communication point 2 |
 | Add | the residual connection | no | none |
 
 Per transformer block that is two all-reduces, each carrying `batch x tokens x d_model`
-values: one after attention and one after the FFN.
-
-The layer norms and the residual additions need the full hidden vector, so they are not
-split. They can run on every GPU because each all-reduce has just handed every GPU the
-full vector.
+values: one after attention and one after the FFN. The layer norms and the residual
+additions need the full hidden vector, so they are not split. They can run on every GPU
+because each all-reduce hands every GPU the full vector before they run.
 
 ### The block, run end to end
 
-With the layer norms in place (gain 1, bias 0, as they are initialised), token 0 goes
-through layer norm 1 like this:
+With the layer norms in place (gain 1 and bias 0, their initial values), token 0 goes
+through layer norm 1 as follows:
 
 ```text
 mean   = (0.5 + (-0.3) + 0.8 + 0.1) / 4 = 0.275
@@ -602,7 +650,7 @@ spread = sqrt(the mean of the squared distances from 0.275) = 0.415
 LN1(x)[0] = (x[0] - 0.275) / 0.415 = [ 0.543, -1.387,  1.266, -0.422]
 ```
 
-Then attention on two GPUs, all-reduce 1 and the residual add:
+Then come attention on two GPUs, all-reduce 1 and the residual add:
 
 ```text
 x + attention(LN1(x)) =
@@ -611,8 +659,8 @@ x + attention(LN1(x)) =
     [-0.573,  0.284,  0.524, -0.183]
 ```
 
-Then layer norm 2, the FFN on two GPUs, all-reduce 2 and the second residual add. The
-block's output, on both GPUs:
+Then come layer norm 2, the FFN on two GPUs, all-reduce 2 and the second residual add.
+The output of the block, on both GPUs:
 
 ```text
     [ 0.530, -0.221,  0.951,  0.163]
@@ -621,13 +669,17 @@ block's output, on both GPUs:
 ```
 
 The same block computed on one GPU with nothing split gives the same three rows. Two
-all-reduces were the only communication.
+all-reduces are the only communication.
 
 ## Memory: tensor parallelism against none
 
+Each GPU holds 124 of the 228 parameters of the block, a 45.6% reduction
+and not 50%. Figure 12 shows the count for each part of the block. The two tables
+below give the same count tensor by tensor and then by part.
+
 ![Each GPU holds 124 of the block's 228 parameters](../assets/diagrams/tp-walk-params.svg)
 
-Tensor by tensor, counted from the tensors above:
+<sub><b>Figure 12.</b> Parameters in each part of the tiny block. For each part, the upper bar counts the whole block on one GPU and the lower bar counts one GPU of two under tensor parallelism. The matrices halve and the pieces that work on the full hidden vector do not, so each GPU holds 124 of the 228 parameters.</sub>
 
 | tensor | part of | shape | whole block | one GPU | split |
 |---|---|---|---|---|---|
@@ -651,11 +703,14 @@ Tensor by tensor, counted from the tensors above:
 | layer norms | 16 | 16 |
 | total | 228 | 124 |
 
-The block has 228 parameters and each GPU holds 124, a 45.6% reduction. It
-is not 50%, because `b2` and the layer norms work on the full hidden vector and every
-GPU keeps them whole.
+The reduction is not 50%, because `b2` and the layer norms work on the full hidden
+vector and every GPU keeps them whole.
 
-### Activations during the forward pass
+### Activations in the forward pass
+
+Activations follow the same pattern as the weights: they halve inside the split regions
+and stay whole between them. The table below counts the values each GPU holds for this
+block.
 
 | activation | shape, whole block | values | shape, one GPU | values on one GPU |
 |---|---|---|---|---|
@@ -663,49 +718,58 @@ GPU keeps them whole.
 | queries, keys and values together | 3 x (3 x 4) | 36 | 3 x (3 x 2) | 18 |
 | block input, residual stream, layer norm output | 3 x 4 | 12 | 3 x 4 | 12 |
 
-The activations inside the split regions halve. The ones that carry the full hidden
-vector between regions do not. That is the second reason the memory a GPU needs does not
-fall all the way to 1/N.
+The activations that carry the full hidden vector between regions are the second reason
+the memory a GPU needs does not fall all the way to 1/N.
 
-### The same counts on a real model
+### The same counts, measured
 
-The companion notebook trains a 1.04B-parameter model at every degree
-this machine allows. These are its numbers.
+The companion notebook trains a 1.04B-parameter model at every
+degree this machine allows. The table below gives its measured numbers, one row per
+degree.
 
 | degree | share of the weights on one GPU | peak GB per GPU | ms per step | share of the step inside all-reduce | final loss |
 |---|---|---|---|---|---|
 | TP=1 | 100% | 19.4 | 103 | 0% | 4.456 |
-| TP=2 | 52% | 10.0 | 76 | 20% | 4.456 |
-| TP=4 | 27% | 5.3 | 75 | 28% | 4.456 |
-| TP=8 | 15% | 3.0 | 72 | 39% | 4.456 |
+| TP=2 | 52% | 10.0 | 78 | 20% | 4.456 |
+| TP=4 | 27% | 5.3 | 68 | 28% | 4.456 |
+| TP=8 | 15% | 3.0 | 72 | 44% | 4.456 |
 
-The share of the weights does not reach 1/8 at TP=8, for the reason the tiny block shows:
-some tensors are kept whole. The loss is the same at every degree, because the split
-changes where the arithmetic happens and not what it is. The step gets 1.4x
-shorter on 8 GPUs, not 8x, and the last column says where the rest went. Most of
-what is gained comes from the optimizer update, which shrinks with the weights each GPU
-holds. The forward and backward passes trade smaller matmuls for all-reduces.
+The share of the weights does not reach 1/8 at TP=8, for the reason the tiny
+block shows: some tensors are kept whole. The loss is the same at every degree, because
+the split changes where the arithmetic happens and not what it computes. The step gets
+1.4x shorter on 8 GPUs, not 8x, and the column for the share of the
+step inside all-reduce shows where the rest goes. Most of the gain comes from the
+optimizer update, which shrinks with the weights each GPU holds. The forward and
+backward passes trade smaller matrix products for all-reduces.
 
-### What stays whole, and sequence parallelism
+### Sequence parallelism
+
+Sequence parallelism removes the full copy that stays on every GPU between split
+regions. Every GPU still holds the full hidden vector for every token there, because
+layer norm and the residual addition work across the whole width. As Figure 13
+shows, the row-split layer ends with a reduce-scatter along the token dimension, so each
+GPU receives the summed output for 1/N of the tokens. Layer norm works one token at a
+time and runs on that share. An all-gather brings the tokens back together before the
+next column-split layer. A reduce-scatter and an all-gather together move the same
+volume as the all-reduce they replace.
 
 ![Sequence parallelism splits the tokens between split layers](../assets/diagrams/tp-sequence.svg)
 
-Between split regions every GPU still holds the full hidden vector for every token,
-because layer norm and the residual addition work across the whole width. Sequence
-parallelism removes that copy. The row-split layer ends with a reduce-scatter along the
-token dimension, so each GPU receives the summed output for 1/N of the tokens. Layer
-norm works one token at a time and runs on that share. An all-gather brings the tokens
-back together just before the next column-split layer. A reduce-scatter and an
-all-gather move the same volume as the all-reduce they replace.
+<sub><b>Figure 13.</b> The feed-forward half of a block with sequence parallelism on two GPUs. Outlined boxes hold 1/N of the tokens at full width, and filled boxes hold all tokens at 1/N width. An all-gather before the column split and a reduce-scatter after the row split (both amber) take the place of the all-reduce.</sub>
 
 ## Communication cost
 
+Every block puts one full activation on the network twice, as Figure 14 shows, and
+the size of that activation does not depend on the TP degree.
+
 ![Every block puts one full activation on the network twice](../assets/diagrams/tp-walk-comm.svg)
 
+<sub><b>Figure 14.</b> One block of the tiny model (top) and of a larger shape (bottom), as attention, all-reduce, feed-forward network, all-reduce. Each all-reduce (amber) carries one activation of `batch x tokens x d_model` values, whatever the TP degree. The other steps are local work on a slice.</sub>
+
 An all-reduce carries one activation: `batch x tokens x d_model` values. For this block
-that is 3 x 4 = 12 values, or 24 bytes in bf16.
-The same formula with a batch of 8, 2048 tokens, a hidden size
-of 4096 and bf16:
+that is 3 x 4 = 12 values, or 24 bytes in bf16,
+which stores each value in 2 bytes. The table below applies the same formula to a batch
+of 8, 2048 tokens, a hidden size of 4096 and bf16.
 
 |  | this block | the larger shape |
 |---|---|---|
@@ -716,7 +780,8 @@ of 4096 and bf16:
 
 The payload does not depend on the TP degree. What each GPU has to send does. A ring
 all-reduce over N GPUs has each GPU send `2 (N - 1) / N` times the payload: once around
-the ring to build the sum and once more to hand it out.
+the ring to build the sum and once more to hand it out. The table below gives that
+amount for three group sizes.
 
 | GPUs in the group | one GPU sends | this block | the larger shape |
 |---|---|---|---|
@@ -724,30 +789,34 @@ the ring to build the sum and once more to hand it out.
 | 4 | 1.50 x the payload | 36 bytes | 192 MiB |
 | 8 | 1.75 x the payload | 42 bytes | 224 MiB |
 
-So with two GPUs each one sends the payload once, and the figure approaches twice the
-payload as the group grows.
+With two GPUs each one sends the payload once, and the amount approaches twice the
+payload as the group grows. Training pays this twice. The backward pass meets the same
+two points in every block: the gradient that flows back into the input of a column-split
+layer is a sum over the GPUs, and an all-reduce forms it.
 
-Training pays this twice. The backward pass meets the same two points in every block:
-the gradient that flows back into a column-split layer's input is a sum over the GPUs,
-and it takes an all-reduce to form it.
-
-None of this traffic can be hidden behind computation.
+None of this traffic can hide behind computation, as Figure 15 shows. The
+operation after each all-reduce needs its result, so the GPUs wait. Tensor parallelism
+is therefore normally kept to the GPUs inside one node, a single machine whose GPUs are
+joined by its fastest links. It is not stretched across nodes over the slower network
+between them.
 
 ![A tensor-parallel all-reduce cannot hide](../assets/diagrams/tp-critical-path.svg)
 
-The operation after each all-reduce needs its result, so the GPUs wait. This is why
-tensor parallelism is normally kept to the GPUs inside one node, which are joined by
-that node's fastest links, and is not stretched across nodes over the slower network
-between them.
+<sub><b>Figure 15.</b> Timelines of one step under data parallelism and under tensor parallelism. Amber bars are all-reduces. In data parallelism the gradients travel while the backward pass continues. In tensor parallelism every layer stops until its own all-reduce returns.</sub>
 
 ## Scaling to real models
 
-### A 7B model with TP=8, inside a single 8-GPU node
+The arithmetic of the tiny block carries over to real shapes. This section applies it to
+a 7B model inside one node and to a 70B
+model on 64 GPUs. The shapes are assumptions, not measurements.
 
-Assumed shapes: 7B parameters, hidden size 4096, 32
-heads of dimension 128, a feed-forward width of 11008, a batch of
-8 and 2048 tokens. The right column divides by 8 everything that
-tensor parallelism splits.
+### A 7B model at TP=8
+
+The model sits inside a single node of 8 GPUs. The assumed shapes are
+7B parameters, a hidden size of 4096, 32 heads of
+dimension 128, a feed-forward width of 11008, a batch of 8
+and 2048 tokens. The right column of the table below divides by 8
+everything that tensor parallelism splits.
 
 |  | no tensor parallelism | TP=8, one GPU |
 |---|---|---|
@@ -758,19 +827,23 @@ tensor parallelism splits.
 | key and value cache, one layer | 2 x 8 x 2048 x 128 x 32 = 134M values | 2 x 8 x 2048 x 128 x 4 = 17M values |
 
 The parameter and weight rows are upper bounds on the saving. They treat every parameter
-as split, and the tiny block above shows that a few are not.
+as split, and the tiny block above shows that a few are not. During generation each GPU
+keeps the cached keys and values for its own heads only, so the cache is split along
+with the heads.
 
-During generation each GPU keeps the cached keys and values for its own heads only, so
-the cache is split along with the heads.
+### With data parallelism
 
-### Combining tensor parallelism with data parallelism
-
-Take 64 GPUs training a 70B model.
+Take 64 GPUs training a 70B model, arranged
+as Figure 16 shows.
 
 ![64 GPUs as 8 nodes of 8](../assets/diagrams/tp-walk-hybrid.svg)
 
-- **TP = 8** inside each node, across its 8 GPUs and their fast links.
-- **DP = 8** across the 8 nodes, over the slower network between them.
+<sub><b>Figure 16.</b> 64 GPUs arranged as 8 nodes of 8. Inside a node the GPUs run tensor parallelism, with an all-reduce in every layer (amber) on the fast links of the node. Across nodes, data parallelism averages the gradients once per step.</sub>
+
+- Tensor parallelism at degree 8 runs inside each node, across its
+  8 GPUs and their fast links.
+- Data parallelism at degree 8 runs across the 8 nodes, over the
+  slower network between them.
 
 Each GPU holds 1/8 of every split layer: at most 8.75B
 parameters, or 17.5 GB of weights in bf16, where a whole
@@ -781,53 +854,71 @@ share together.
 The two kinds of traffic match the two kinds of link. The tensor-parallel all-reduces
 happen in every layer and the computation waits for each one, so they stay on the fast
 links inside a node. The data-parallel gradient sync happens once per step and can
-overlap with the backward pass, so it can live with the slower network.
+overlap with the backward pass, so it tolerates the slower network.
+
+The same layout serves inference, as Figure 17 shows. There the groups do not
+synchronize at all. Each tensor-parallel group is an independent replica of the model
+and answers different requests.
 
 ![Tensor parallel inside a group, replicas across groups](../assets/diagrams/tp-layout.svg)
 
-The same layout serves inference. There the groups do not synchronise at all: each
-tensor-parallel group is an independent replica of the model answering different
-requests.
+<sub><b>Figure 17.</b> Eight GPUs arranged as two replicas of the model, each split four ways. One request is split across the GPUs of a group, with an all-reduce on every layer (amber). Different requests go to different replicas.</sub>
 
 ## Summary: why tensor parallelism works
 
-### The key insights
+Tensor parallelism works because a column split followed by a row split confines the
+communication to one sum. On the tiny block, two GPUs reproduce the output of the
+unsplit block with two all-reduces, and each GPU holds 124 of the 228 parameters.
+The rest of this section turns those results into rules for using the technique.
 
-1. **Split by columns the layers that expand or project**: `W1` in the FFN, and `W_q`,
-   `W_k`, `W_v` in attention. This splits the output dimension. It needs no
+### The three rules
+
+1. **Columns for the layers that expand or project:** `W1` in the FFN, and `W_q`, `W_k`,
+   `W_v` in attention. A column split divides the output dimension and needs no
    communication. Each GPU computes an independent piece of the hidden state.
-2. **Split by rows the layers that bring it back**: `W2` in the FFN and `W_o` in
-   attention. This splits the input dimension. The outputs are partial sums, and an
+2. **Rows for the layers that bring it back:** `W2` in the FFN and `W_o` in attention.
+   A row split divides the input dimension. The outputs are partial sums, and an
    all-reduce adds them. In the forward pass this is the only communication.
-3. **Multi-head attention fits naturally:** Heads are already independent. With H heads
-   and N GPUs, GPU i takes heads `i x H / N` up to `(i + 1) x H / N`, and the load is
-   balanced as long as N divides H.
+3. **Whole heads for attention:** Heads are already independent. With H heads and N
+   GPUs, GPU i takes heads `i x H / N` up to `(i + 1) x H / N`, and the load is balanced
+   as long as N divides H.
 
-### When to use what
+### Choosing the degrees
+
+Figure 18 reduces the choice to two questions: whether the model fits on one GPU,
+and whether the job is training or inference.
 
 ![When to use tensor parallelism](../assets/sketches/sketch-choose-tp.svg)
 
-**The TP degree** is at most the number of GPUs in a node, typically 8, and it has to
-divide the number of attention heads. It uses the node's fast links, it reduces the
-memory each GPU needs, and it adds two all-reduces to every block that the computation
-has to wait for.
+<sub><b>Figure 18.</b> A decision tree for tensor parallelism. A model that fits on one GPU needs none, only data-parallel replicas for throughput. A model that does not fit uses tensor parallelism inside a node, with data parallelism across nodes for training, or tensor parallelism alone for inference, sized so the weights and the cache fit.</sub>
 
-**The DP degree** is the number of tensor-parallel groups. It uses the slower network
-between nodes, it adds throughput because more data is processed at once, and it
-synchronises gradients only at the step boundary.
+**The tensor-parallel degree:** It is at most the number of GPUs in a node, typically 8,
+and it has to divide the number of attention heads. It uses the fast links of the node
+and reduces the memory each GPU needs. It adds two all-reduces to every block, and the
+computation waits for each one.
 
-The inference notebook measures that choice on eight GPUs with a 72B-shaped model:
+**The data-parallel degree:** It is the number of tensor-parallel groups. It uses the
+slower network between nodes and adds throughput, because more data is processed at
+once. It synchronizes gradients only at the step boundary.
+
+The inference notebook measures that choice on eight GPUs with a 72B-shaped model. The
+table below gives the latency of one request and the total throughput for three ways to
+group the GPUs.
 
 | 8 GPUs as | ms to first token | tokens per second, all replicas |
 |---|---|---|
-| 1 x TP=8 | 164 | 7,798 |
-| 2 x TP=4 | 231 | 10,238 |
-| 4 x TP=2 | 376 | 11,995 |
+| 1 x TP=8 | 164 | 7,806 |
+| 2 x TP=4 | 230 | 10,278 |
+| 4 x TP=2 | 376 | 12,018 |
 
 One large group answers a single request soonest. Several small groups get through the
-most tokens. Which one is right depends on whether a user is waiting or a queue is.
+most tokens. The right plan depends on whether a user is waiting for one answer or a
+queue of requests is waiting to be cleared.
 
 ### The tradeoffs
+
+The table below compares tensor parallelism with data parallelism and ZeRO-3 on what
+each one saves and what each one asks of the network.
 
 |  | Data parallelism | Tensor parallelism | ZeRO-3 |
 |---|---|---|---|
@@ -837,12 +928,12 @@ most tokens. Which one is right depends on whether a user is waiting or a queue 
 | Where it is used | across nodes | inside one node, on its fastest links | across nodes |
 | How far it scales | many nodes | the GPUs of one node | many nodes |
 
-### How the largest training runs combine them
+### How large runs combine them
 
-Large runs stack the strategies, each on the link that suits it. As an illustration of
-the arithmetic, not a description of any particular system:
+Large runs stack the techniques, each on the link that suits it. The table below
+illustrates the arithmetic and does not describe any particular system.
 
-| Strategy | Degree | Where it sits |
+| Technique | Degree | Where it sits |
 |---|---|---|
 | Tensor parallelism | 8 | inside each node |
 | Pipeline parallelism, which gives consecutive groups of layers to different nodes | 8 | across the nodes of one model copy |
@@ -851,4 +942,6 @@ the arithmetic, not a description of any particular system:
 
 One copy of the model then spans 8 x 8 = 64
 GPUs, and 64 copies make 8 x 8 x 64 =
-4,096 GPUs.
+4,096 GPUs. In such a stack the tensor-parallel
+degree still stops at the size of one node, because the computation waits for every one
+of its all-reduces.
