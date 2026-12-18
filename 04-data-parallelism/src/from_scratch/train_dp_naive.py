@@ -19,7 +19,9 @@ import time, json, sys, os
 from model_common import build_model, make_dataset
 
 def main():
-    # --- Setup distributed ---
+    # ============================================================
+    # Setup distributed
+    # ============================================================
     dist.init_process_group(backend='nccl')
     rank = dist.get_rank()
     world_size = dist.get_world_size()
@@ -66,13 +68,17 @@ def main():
             e = s + chunk if rank < world_size - 1 else len(xb)
             x_local, y_local = xb[s:e], yb[s:e]
 
-            # === COMPUTATION PHASE: full forward + backward ===
+            # ============================================================
+            # COMPUTATION PHASE: full forward + backward
+            # ============================================================
             optimizer.zero_grad()
             out = model(x_local)
             loss = loss_fn(out, y_local)
             loss.backward()   # ALL gradients computed
 
-            # === COMMUNICATION PHASE: AllReduce ALL gradients (BLOCKING) ===
+            # ============================================================
+            # COMMUNICATION PHASE: AllReduce ALL gradients (BLOCKING)
+            # ============================================================
             torch.cuda.synchronize()
             tc0 = time.perf_counter()
 
@@ -84,7 +90,9 @@ def main():
             torch.cuda.synchronize()
             epoch_comm += time.perf_counter() - tc0
 
-            # === WEIGHT UPDATE ===
+            # ============================================================
+            # WEIGHT UPDATE
+            # ============================================================
             optimizer.step()
             epoch_loss += loss.item(); nb += 1
 

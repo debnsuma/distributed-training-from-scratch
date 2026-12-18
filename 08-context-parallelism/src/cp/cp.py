@@ -21,7 +21,9 @@ def join():
     return dist.get_rank(), dist.get_world_size()
 
 
-# ---- the sequence, and which of its tokens each rank holds ----
+# ============================================================
+# The sequence, and which of its tokens each rank holds
+# ============================================================
 
 def positions(rank, world, tokens, layout):
     """The positions in the sequence of the tokens one rank holds, in increasing order.
@@ -50,7 +52,9 @@ def chunk(rank, world, tokens):
     return q, k, v
 
 
-# ---- attention, one block of keys and values at a time ----
+# ============================================================
+# Attention, one block of keys and values at a time
+# ============================================================
 
 def start(q):
     """Nothing seen yet: no largest score, no total weight, no output."""
@@ -118,7 +122,9 @@ def error(out, rank, world, tokens, layout):
     return across_ranks((out - expected).abs().max().item())
 
 
-# ---- small helpers for talking between ranks and for measuring ----
+# ============================================================
+# Small helpers for talking between ranks and for measuring
+# ============================================================
 
 def across_ranks(value, op=dist.ReduceOp.MAX):
     """One number per rank goes in, one number comes out on every rank."""

@@ -4,7 +4,9 @@ import math
 import cp
 import torch
 
-# ---- one query, four keys, arriving two at a time ----
+# ============================================================
+# One query, four keys, arriving two at a time
+# ============================================================
 # The scores are logs of whole numbers, so that e to the power of each score is that whole number.
 scores = torch.log(torch.tensor([[1.0, 3.0], [2.0, 6.0]]))      # block 0, then block 1
 values = torch.tensor([[12.0, 24.0], [36.0, 48.0]])
@@ -31,7 +33,9 @@ one_block_at_a_time = output / total
 print(f"\ndivide once at the end: {output:.4f} / {total:.4f} = {one_block_at_a_time:.4f}")
 assert math.isclose(one_block_at_a_time, all_at_once.item(), rel_tol=1e-6)
 
-# ---- the same idea on real queries, keys and values, with the causal mask ----
+# ============================================================
+# The same idea on real queries, keys and values, with the causal mask
+# ============================================================
 torch.manual_seed(0)
 tokens, block = 8, 2
 q, k, v = torch.randn(3, 1, 1, tokens, 4)

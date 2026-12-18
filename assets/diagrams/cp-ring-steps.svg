@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T03:57:26.737630</dc:date>
+    <dc:date>2026-12-18T20:02:53.036550</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ L 210.24 24.943978
 L 210.24 65.263978 
 L 89.28 65.263978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 226.08 24.943978 
@@ -40,7 +40,7 @@ L 347.04 24.943978
 L 347.04 65.263978 
 L 226.08 65.263978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 362.88 24.943978 
@@ -48,7 +48,7 @@ L 483.84 24.943978
 L 483.84 65.263978 
 L 362.88 65.263978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 499.68 24.943978 
@@ -56,7 +56,7 @@ L 620.64 24.943978
 L 620.64 65.263978 
 L 499.68 65.263978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 89.28 76.783978 
@@ -64,7 +64,7 @@ L 210.24 76.783978
 L 210.24 117.103978 
 L 89.28 117.103978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 226.08 76.783978 
@@ -72,7 +72,7 @@ L 347.04 76.783978
 L 347.04 117.103978 
 L 226.08 117.103978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 362.88 76.783978 
@@ -80,7 +80,7 @@ L 483.84 76.783978
 L 483.84 117.103978 
 L 362.88 117.103978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 499.68 76.783978 
@@ -88,7 +88,7 @@ L 620.64 76.783978
 L 620.64 117.103978 
 L 499.68 117.103978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 89.28 128.623978 
@@ -96,7 +96,7 @@ L 210.24 128.623978
 L 210.24 168.943978 
 L 89.28 168.943978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 226.08 128.623978 
@@ -104,7 +104,7 @@ L 347.04 128.623978
 L 347.04 168.943978 
 L 226.08 168.943978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 362.88 128.623978 
@@ -112,7 +112,7 @@ L 483.84 128.623978
 L 483.84 168.943978 
 L 362.88 168.943978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 499.68 128.623978 
@@ -120,7 +120,7 @@ L 620.64 128.623978
 L 620.64 168.943978 
 L 499.68 168.943978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 89.28 180.463978 
@@ -128,7 +128,7 @@ L 210.24 180.463978
 L 210.24 220.783978 
 L 89.28 220.783978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 226.08 180.463978 
@@ -136,7 +136,7 @@ L 347.04 180.463978
 L 347.04 220.783978 
 L 226.08 220.783978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 362.88 180.463978 
@@ -144,7 +144,7 @@ L 483.84 180.463978
 L 483.84 220.783978 
 L 362.88 220.783978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffffff; stroke: #a9b4c6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 499.68 180.463978 
@@ -152,7 +152,7 @@ L 620.64 180.463978
 L 620.64 220.783978 
 L 499.68 220.783978 
 z
-" clip-path="url(#pcb1b4fd6d1)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p624375c357)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- GPU 0 -->
@@ -1618,7 +1618,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pcb1b4fd6d1">
+  <clipPath id="p624375c357">
    <rect x="-36" y="-93.136022" width="748.8" height="374.4"/>
   </clipPath>
  </defs>

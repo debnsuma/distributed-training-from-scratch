@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="#what-the-course-teaches">What it teaches</a> |
-  <a href="#the-five-ideas">The five ideas</a> |
+  <a href="#the-seven-ideas">The seven ideas</a> |
   <a href="#two-real-training-runs">Real runs</a> |
   <a href="#what-is-covered">Modules</a> |
   <a href="#setup">Setup</a> |
@@ -18,10 +18,10 @@
 ## What the course teaches
 
 This course teaches how a large language model is trained across many GPUs. It covers
-five ways to divide the work, and each one is written by hand, run on a machine with
+seven ways to divide the work, and each one is written by hand, run on a machine with
 8 A100 GPUs, and measured. After the course you can work out where the memory of a
 training step goes, choose the technique that removes a given limit, and say what that
-technique costs in communication. Figure 1 shows the problem all five techniques
+technique costs in communication. Figure 1 shows the problem all seven techniques
 address.
 
 ![The whole problem in one picture](assets/sketches/sketch-problem.svg)
@@ -43,7 +43,7 @@ Each topic follows the same four steps:
    does for you.
 
 **On this page:** [Why this is hard](#why-this-is-hard) |
-[The five ideas](#the-five-ideas) |
+[The seven ideas](#the-seven-ideas) |
 [Choosing between them](#choosing-between-them) |
 [Two real training runs](#two-real-training-runs) |
 [What is covered](#what-is-covered) |
@@ -74,11 +74,11 @@ stage before it built.
 
 ![The path from one GPU to a cluster](assets/diagrams/learning-path.svg)
 
-<sub><b>Figure 3.</b> The order of the modules, in four stages from left to right: one GPU and its limits, many GPUs that communicate, splitting the model, and running at scale. Modules 00 to 08 are written, and the later ones are planned.</sub>
+<sub><b>Figure 3.</b> The order of the modules, in four stages from left to right: one GPU and its limits, many GPUs that communicate, splitting the model, and running at scale. Modules 00 to 10 are written, and the later ones are planned.</sub>
 
-## The five ideas
+## The seven ideas
 
-There are five main ways to divide the work, and this section sketches each one. All
+There are seven main ways to divide the work, and this section sketches each one. All
 pictures in the course use the same four colours, listed in Figure 4. Amber always
 means the network.
 
@@ -126,15 +126,31 @@ When the input is long enough, the memory problem moves from the model to the in
 
 <sub><b>Figure 9.</b> Context parallelism on four GPUs. The long sequence is cut into four parts, one per GPU. Each GPU keeps its own queries, and the keys and values travel round the ring (amber) until every query has met every key.</sub>
 
-### All five side by side
+### Pipeline parallelism
 
-The five ideas differ in what they divide. Figure 10 marks, for each technique, which
+Pipeline parallelism cuts the model by depth. The first GPU holds the first layers, the next GPU the layers after them, and so on, as Figure 10 shows. A batch is cut into microbatches that follow one another through the GPUs, so that several GPUs are busy at the same time. Only neighbouring GPUs exchange data, which makes this the technique that reaches furthest across machines. It is covered in [module 09](09-pipeline-parallelism/README.md).
+
+![Pipeline parallelism](assets/sketches/sketch-pipeline-parallel.svg)
+
+<sub><b>Figure 10.</b> Pipeline parallelism on four GPUs. Each GPU holds a run of consecutive layers. Activations pass to the next GPU on the forward pass and gradients come back on the backward pass (amber). Several microbatches are inside the pipeline at once.</sub>
+
+### Expert parallelism
+
+A mixture of experts replaces the one feed-forward network of a layer with several, called experts, and a router sends each token to a few of them. The model gains weights and a token still passes through only a few. Expert parallelism puts the experts on different GPUs, as Figure 11 shows, so a token travels to the GPU of its expert and its answer travels back. It is covered in [module 10](10-expert-parallelism/README.md).
+
+![Expert parallelism](assets/sketches/sketch-expert-parallel.svg)
+
+<sub><b>Figure 11.</b> Expert parallelism on three GPUs. Every GPU holds its own tokens, a copy of the router and some of the experts. A token whose expert lives on another GPU is sent there and its answer is sent back (amber), in an exchange where every GPU sends to every other GPU.</sub>
+
+### All seven side by side
+
+The seven ideas differ in what they divide. Figure 12 marks, for each technique, which
 kinds of memory shrink on each GPU as GPUs are added. The table after it adds what each
 technique costs in communication.
 
 ![What each technique divides between the GPUs](assets/diagrams/course-map.svg)
 
-<sub><b>Figure 10.</b> What each technique divides between N GPUs. Rows are techniques and columns are the kinds of memory. A filled cell marked 1/N shrinks as GPUs are added, and a white cell stays whole on every GPU. Data parallelism divides nothing, and only tensor parallelism with sequence parallelism divides every column.</sub>
+<sub><b>Figure 12.</b> What each technique divides between N GPUs. Rows are techniques and columns are the kinds of memory. A filled cell marked 1/N shrinks as GPUs are added, and a white cell stays whole on every GPU. Data parallelism divides nothing. Tensor parallelism with sequence parallelism divides every column by width, and pipeline parallelism divides every column by depth. Expert parallelism divides only the experts.</sub>
 
 | Technique | What each GPU stops holding in full | What it costs |
 |---|---|---|
@@ -143,18 +159,23 @@ technique costs in communication.
 | Tensor parallelism | A share of every layer and of the work inside it | An exchange inside every layer |
 | Sequence parallelism | The activations between the large layers | Almost nothing extra |
 | Context parallelism | The activations for most of a long input | One trip round the ring per layer |
+| Pipeline parallelism | Every layer it does not hold, with all that belongs to them | One activation and one gradient per microbatch, between neighbours only |
+| Expert parallelism | The experts that live on other GPUs | Two all-to-all exchanges in every layer |
 
 ## Choosing between them
 
-The choice depends on what does not fit on one GPU. Figure 11 turns that into four
+The choice depends on what does not fit on one GPU. Figure 13 turns that into four
 questions. Start at the top left and follow the answers. If everything fits, data
 parallelism is enough. If only the weights fit, ZeRO-1 or ZeRO-2 shares out the rest.
 If the weights do not fit, the choice is between tensor parallelism, which needs the
-fast links inside one machine, and ZeRO-3 or FSDP.
+fast links inside one machine, and ZeRO-3 or FSDP. Two ideas sit outside the chart.
+Pipeline parallelism is added when the model has to reach across machines, because only
+neighbouring GPUs exchange data. Expert parallelism applies only to a model built as a
+mixture of experts.
 
 ![Which idea to use](assets/sketches/sketch-choose.svg)
 
-<sub><b>Figure 11.</b> A decision chart for the five ideas. White boxes are questions and blue boxes are answers. The questions ask, in order, whether everything fits on one GPU, whether the weights alone fit, whether the GPUs are connected inside one machine, and whether the input is very long. Context parallelism (amber) is added on top of the other choices when the input is long.</sub>
+<sub><b>Figure 13.</b> A decision chart for the first five ideas. White boxes are questions and blue boxes are answers. The questions ask, in order, whether everything fits on one GPU, whether the weights alone fit, whether the GPUs are connected inside one machine, and whether the input is very long. Context parallelism (amber) is added on top of the other choices when the input is long.</sub>
 
 ## Two real training runs
 
@@ -176,28 +197,26 @@ and how far each technique is spread.
 
 Both runs follow the pattern the modules lead to. The techniques that communicate the
 most stay on the fast links inside a server, and the ones that communicate the least
-reach across servers. Modules 04 to 08 cover data parallelism, ZeRO, FSDP, tensor,
-sequence and context parallelism. Pipeline and expert parallelism are
-[next on the route](#where-the-route-goes-next).
+reach across servers. Modules 04 to 10 cover every technique in the table.
 
 ## What is covered
 
-Modules 00 to 08 are complete. Each has a tutorial page, notebooks saved with their
+Modules 00 to 10 are complete. Each has a tutorial page, notebooks saved with their
 results, and the scripts the notebooks run. Each entry below states the problem the
 module starts from, the idea in plain words, what you build, and a result measured on
 the reference machine (8 A100 GPUs joined by NVLink) where the module has one.
 
-[00 Meet your cluster](#00--meet-your-cluster) | [01 The memory wall](#01--the-memory-wall) | [02 Recompute and accumulate](#02--recompute-and-accumulate) | [03 Collectives](#03--collectives) | [04 Data parallelism](#04--data-parallelism) | [05 ZeRO and FSDP](#05--zero-and-fsdp) | [06 Tensor parallelism](#06--tensor-parallelism) | [07 Sequence parallelism](#07--sequence-parallelism) | [08 Context parallelism](#08--context-parallelism)
+[00 Meet your cluster](#00--meet-your-cluster) | [01 The memory wall](#01--the-memory-wall) | [02 Recompute and accumulate](#02--recompute-and-accumulate) | [03 Collectives](#03--collectives) | [04 Data parallelism](#04--data-parallelism) | [05 ZeRO and FSDP](#05--zero-and-fsdp) | [06 Tensor parallelism](#06--tensor-parallelism) | [07 Sequence parallelism](#07--sequence-parallelism) | [08 Context parallelism](#08--context-parallelism) | [09 Pipeline parallelism](#09--pipeline-parallelism) | [10 Expert parallelism](#10--expert-parallelism)
 
 ### 00  Meet your cluster
 
 **The problem:** You do not know how fast your GPUs can exchange data.
 
-Before a road trip you check the car. Here you check the machine: how many GPUs it has, how they are connected, and how fast data moves between them. Figure 12 compares the links this course relies on.
+Before a road trip you check the car. Here you check the machine: how many GPUs it has, how they are connected, and how fast data moves between them. Figure 14 compares the links this course relies on.
 
 ![Meet your cluster](assets/diagrams/interconnect.svg)
 
-<sub><b>Figure 12.</b> Transfer speed of three links, with bars drawn to scale: NVLink between GPUs in one machine, PCIe between a GPU and the host, and InfiniBand between machines. NVLink (amber) is many times faster than the other two, so the techniques that communicate most stay inside one machine.</sub>
+<sub><b>Figure 14.</b> Transfer speed of three links, with bars drawn to scale: NVLink between GPUs in one machine, PCIe between a GPU and the host, and InfiniBand between machines. NVLink (amber) is many times faster than the other two, so the techniques that communicate most stay inside one machine.</sub>
 
 What you build and measure:
 
@@ -213,11 +232,11 @@ Go to: [the tutorial](00-setup/README.md) | [notebook 1](00-setup/01_meet_your_c
 
 **The problem:** A model that looks small enough for the GPU still runs out of memory.
 
-Training stores more than the model. For every weight it also keeps a gradient and the optimizer state, and every layer keeps its intermediate results, called activations. Figure 13 adds up that memory for one model.
+Training stores more than the model. For every weight it also keeps a gradient and the optimizer state, and every layer keeps its intermediate results, called activations. Figure 15 adds up that memory for one model.
 
 ![The memory wall](assets/diagrams/memory-wall.svg)
 
-<sub><b>Figure 13.</b> Memory needed to train an 8-billion-parameter model before any activation is stored, at 16 bytes per parameter. The four segments are the bf16 weights, the gradients, the 32-bit copy of the weights and the two Adam values. The amber bracket marks the 80 GB of one A100 GPU, and the total passes it.</sub>
+<sub><b>Figure 15.</b> Memory needed to train an 8-billion-parameter model before any activation is stored, at 16 bytes per parameter. The four segments are the bf16 weights, the gradients, the 32-bit copy of the weights and the two Adam values. The amber bracket marks the 80 GB of one A100 GPU, and the total passes it.</sub>
 
 What you build and measure:
 
@@ -233,11 +252,11 @@ Go to: [the tutorial](01-the-memory-wall/README.md) | [notebook 1](01-the-memory
 
 **The problem:** The model fits. The activations of its layers do not.
 
-Two trades save memory on one GPU. The first throws activations away and computes them again when needed. The second feeds the model small batches and adds up their gradients before one update. Figure 14 shows the second trade.
+Two trades save memory on one GPU. The first throws activations away and computes them again when needed. The second feeds the model small batches and adds up their gradients before one update. Figure 16 shows the second trade.
 
 ![Recompute and accumulate](assets/diagrams/grad-accumulation.svg)
 
-<sub><b>Figure 14.</b> Gradient accumulation with four small batches. Each small batch (white) produces a gradient (dark blue) that is added to a running sum (light blue), and the optimizer updates the weights once at the end. Only the activations of one small batch are in memory at any moment.</sub>
+<sub><b>Figure 16.</b> Gradient accumulation with four small batches. Each small batch (white) produces a gradient (dark blue) that is added to a running sum (light blue), and the optimizer updates the weights once at the end. Only the activations of one small batch are in memory at any moment.</sub>
 
 What you build and measure:
 
@@ -251,11 +270,11 @@ Go to: [the tutorial](02-recompute-and-accumulate/README.md) | [notebook 1](02-r
 
 **The problem:** Eight GPUs each hold a number, and all eight need the sum.
 
-A collective is a group operation, like a class passing papers along a row until everybody holds the total. Every later technique is built from these operations. Figure 15 shows six of them on four ranks.
+A collective is a group operation, like a class passing papers along a row until everybody holds the total. Every later technique is built from these operations. Figure 17 shows six of them on four ranks.
 
 ![Collectives](assets/diagrams/collectives-grid.svg)
 
-<sub><b>Figure 15.</b> Six collectives on four ranks. In each panel a row is the buffer of one rank, drawn before and after the operation, and an amber cell is a sum. All-reduce leaves the sum on every rank, and reduce-scatter leaves each rank with only its own slice of the sum.</sub>
+<sub><b>Figure 17.</b> Six collectives on four ranks. In each panel a row is the buffer of one rank, drawn before and after the operation, and an amber cell is a sum. All-reduce leaves the sum on every rank, and reduce-scatter leaves each rank with only its own slice of the sum.</sub>
 
 What you build and measure:
 
@@ -269,11 +288,11 @@ Go to: [the tutorial](03-collectives/README.md) | [notebook 1](03-collectives/01
 
 **The problem:** Eight GPUs do not give eight times the speed.
 
-Every GPU gets a full copy of the model and a different slice of the batch. After each step the GPUs average their gradients, so the network decides how well the method scales. Figure 16 shows when that exchange can happen.
+Every GPU gets a full copy of the model and a different slice of the batch. After each step the GPUs average their gradients, so the network decides how well the method scales. Figure 18 shows when that exchange can happen.
 
 ![Data parallelism](assets/diagrams/wait-free.svg)
 
-<sub><b>Figure 16.</b> Two timelines of one training step on a three-layer model. Top: one all-reduce (amber) starts after the whole backward pass (dark blue). Bottom: one all-reduce per layer starts as soon as the gradient of that layer exists, so the network works during the backward pass and the optimizer update (light blue) comes earlier.</sub>
+<sub><b>Figure 18.</b> Two timelines of one training step on a three-layer model. Top: one all-reduce (amber) starts after the whole backward pass (dark blue). Bottom: one all-reduce per layer starts as soon as the gradient of that layer exists, so the network works during the backward pass and the optimizer update (light blue) comes earlier.</sub>
 
 What you build and measure:
 
@@ -290,11 +309,11 @@ Go to: [the tutorial](04-data-parallelism/README.md) | [notebook 1](04-data-para
 
 **The problem:** Every GPU holds an identical copy of everything, and most of that memory is wasted.
 
-Eight students each carry the whole textbook. ZeRO tears it into eight parts, one per student, and a chapter is passed around only when somebody needs to read it. Figure 17 shows what each GPU still holds afterwards.
+Eight students each carry the whole textbook. ZeRO tears it into eight parts, one per student, and a chapter is passed around only when somebody needs to read it. Figure 19 shows what each GPU still holds afterwards.
 
 ![ZeRO and FSDP](assets/diagrams/zero-memory.svg)
 
-<sub><b>Figure 17.</b> Weights, gradients and optimizer state held by each of 8 GPUs for an 8-billion-parameter model, drawn to scale. The amber line marks the 80 GB of one GPU. Without ZeRO the bar passes the line. ZeRO-1, ZeRO-2 and ZeRO-3 each shrink one more segment to an eighth.</sub>
+<sub><b>Figure 19.</b> Weights, gradients and optimizer state held by each of 8 GPUs for an 8-billion-parameter model, drawn to scale. The amber line marks the 80 GB of one GPU. Without ZeRO the bar passes the line. ZeRO-1, ZeRO-2 and ZeRO-3 each shrink one more segment to an eighth.</sub>
 
 What you build and measure:
 
@@ -311,11 +330,11 @@ Go to: [the tutorial](05-zero-and-fsdp/README.md) | [worked by hand](05-zero-and
 
 **The problem:** The model is larger than one GPU, even for answering one question.
 
-Every large table of numbers in the model is cut into strips, one strip per GPU. Each GPU does its share of every multiplication, and the GPUs add their shares together. Figure 18 compares it with the two earlier techniques.
+Every large table of numbers in the model is cut into strips, one strip per GPU. Each GPU does its share of every multiplication, and the GPUs add their shares together. Figure 20 compares it with the two earlier techniques.
 
 ![Tensor parallelism](assets/diagrams/tp-split.svg)
 
-<sub><b>Figure 18.</b> What one GPU holds under data parallelism, ZeRO-3 and tensor parallelism. A full bar is the whole item and a short bar is the share of one GPU. Tensor parallelism is the only row where the activations (amber) also shrink.</sub>
+<sub><b>Figure 20.</b> What one GPU holds under data parallelism, ZeRO-3 and tensor parallelism. A full bar is the whole item and a short bar is the share of one GPU. Tensor parallelism is the only row where the activations (amber) also shrink.</sub>
 
 What you build and measure:
 
@@ -333,11 +352,11 @@ Go to: [the tutorial](06-tensor-parallelism/README.md) | [worked by hand](06-ten
 
 **The problem:** Tensor parallelism splits the large layers. The small steps between them still keep a full copy on every GPU.
 
-Between the large layers, each GPU needs only its own share of the words in the sentence. The words are handed out there and brought back together only for the large layers. Figure 19 shows the two ways to share out the same activation.
+Between the large layers, each GPU needs only its own share of the words in the sentence. The words are handed out there and brought back together only for the large layers. Figure 21 shows the two ways to share out the same activation.
 
 ![Sequence parallelism](assets/diagrams/sp-layouts.svg)
 
-<sub><b>Figure 19.</b> One activation of 4 tokens (rows) by 8 hidden numbers (columns), shared between two GPUs (light and dark blue). Split by hidden size, each GPU holds half of every token, which the large layers need. Split by tokens, each GPU holds half the tokens in full, which is enough for layer norm, dropout and the residual addition.</sub>
+<sub><b>Figure 21.</b> One activation of 4 tokens (rows) by 8 hidden numbers (columns), shared between two GPUs (light and dark blue). Split by hidden size, each GPU holds half of every token, which the large layers need. Split by tokens, each GPU holds half the tokens in full, which is enough for layer norm, dropout and the residual addition.</sub>
 
 What you build and measure:
 
@@ -354,11 +373,11 @@ Go to: [the tutorial](07-sequence-parallelism/README.md) | [worked by hand](07-s
 
 **The problem:** The input is as long as a book, and attention needs a table with a row and a column for every word.
 
-The long text itself is split across the GPUs. Every word still has to look at every other word, so the GPUs pass their pieces around a ring until each has seen them all. Figure 20 follows the pieces round the ring.
+The long text itself is split across the GPUs. Every word still has to look at every other word, so the GPUs pass their pieces around a ring until each has seen them all. Figure 22 follows the pieces round the ring.
 
 ![Context parallelism](assets/diagrams/cp-ring-steps.svg)
 
-<sub><b>Figure 20.</b> Ring attention on four GPUs. Each row is one step, and each cell is the block of keys and values a GPU holds at that step. Amber blocks arrived from a neighbour. A pale block comes from further along the sequence and is masked out entirely, so with the tokens in order the last GPU does the most work.</sub>
+<sub><b>Figure 22.</b> Ring attention on four GPUs. Each row is one step, and each cell is the block of keys and values a GPU holds at that step. Amber blocks arrived from a neighbour. A pale block comes from further along the sequence and is masked out entirely, so with the tokens in order the last GPU does the most work.</sub>
 
 What you build and measure:
 
@@ -371,40 +390,88 @@ What you build and measure:
 
 Go to: [the tutorial](08-context-parallelism/README.md) | [worked by hand](08-context-parallelism/WALKTHROUGH.md) | [notebook 1](08-context-parallelism/01_context_parallelism_from_scratch.ipynb)
 
+### 09  Pipeline parallelism
+
+**The problem:** The model has more layers than one GPU can hold.
+
+The layers are dealt out in order, like stations on an assembly line. Each GPU does its layers and hands the result to the next one, and several batches are on the line at once so that no station stands idle for long. Figure 23 shows the cut.
+
+![Pipeline parallelism](assets/diagrams/pp-stages.svg)
+
+<sub><b>Figure 23.</b> A model of 24 blocks cut into four stages, one per GPU. Each GPU holds only its own run of layers. Between two neighbouring GPUs an activation travels right on the forward pass and a gradient travels back on the backward pass (amber).</sub>
+
+What you build and measure:
+
+- A model cut into stages, first with one microbatch travelling at a time
+- The timetable of a pipeline, and the idle time called the bubble
+- Two schedules written by hand: fill and drain, and one forward, one backward
+- The same pipeline in DeepSpeed, and how the number of microbatches sets its speed
+
+**Measured on the reference machine:** With 16 microbatches in flight, 4 GPUs in a pipeline process 3.0x the tokens per second of one GPU. The fullest GPU peaks at 15.5 GB when every forward pass runs first, and at 4.5 GB when forward and backward passes take turns.
+
+Go to: [the tutorial](09-pipeline-parallelism/README.md) | [notebook 1](09-pipeline-parallelism/01_pipeline_parallelism_from_scratch.ipynb) | [notebook 2](09-pipeline-parallelism/02_pipeline_parallelism_with_deepspeed.ipynb)
+
+### 10  Expert parallelism
+
+**The problem:** A model needs more weights, and every token cannot afford to pass through all of them.
+
+The model keeps several specialists, called experts, and a router sends each word to only a couple of them. The experts live on different GPUs, so a word travels to the GPU of its expert and the answer travels back. Figure 24 shows where everything lives.
+
+![Expert parallelism](assets/diagrams/ep-layout.svg)
+
+<sub><b>Figure 24.</b> Expert parallelism on two GPUs. Each GPU holds two of the four tokens, a copy of attention and of the router, and two of the four experts. The all-to-all exchange between them (amber) carries tokens to the experts they chose and brings the answers back.</sub>
+
+What you build and measure:
+
+- A mixture of experts written from scratch: a router, top-2 routing and a balance penalty
+- A dense model and a mixture of experts trained on the same text and compared
+- Experts spread over GPUs, with an all-to-all exchange that autograd can follow
+- What an unbalanced router does to the busiest GPU
+
+**Measured on the reference machine:** A layer with 16 experts needs 2.0 GB for the experts on one GPU and 0.25 GB per GPU on 8 GPUs. The layer takes 554 ms on one GPU and 70 ms on 8, with the same answer to within rounding.
+
+Go to: [the tutorial](10-expert-parallelism/README.md) | [worked by hand](10-expert-parallelism/WALKTHROUGH.md) | [notebook 1](10-expert-parallelism/01_mixture_of_experts_from_scratch.ipynb) | [notebook 2](10-expert-parallelism/02_expert_parallelism_from_scratch.ipynb)
+
 
 ### Seeing it move
 
 Some of the ideas are easier to follow as animations. Each animation below loops.
 
-Figure 21 shows how eight GPUs add their numbers without any one GPU collecting everything.
+Figure 25 shows how eight GPUs add their numbers without any one GPU collecting everything.
 
 ![Ring all-reduce on eight GPUs](assets/diagrams/ring-allreduce.gif)
 
-<sub><b>Figure 21.</b> Ring all-reduce on eight GPUs. Each GPU cuts its data into chunks and sends one chunk to its neighbour per step (amber). After one trip round the ring every chunk holds the full sum, and a second trip hands every sum to every GPU.</sub>
+<sub><b>Figure 25.</b> Ring all-reduce on eight GPUs. Each GPU cuts its data into chunks and sends one chunk to its neighbour per step (amber). After one trip round the ring every chunk holds the full sum, and a second trip hands every sum to every GPU.</sub>
 
-Figure 22 shows why data parallelism does not have to wait for the backward pass to finish before it communicates.
+Figure 26 shows why data parallelism does not have to wait for the backward pass to finish before it communicates.
 
 ![Gradients sent during the backward pass](assets/diagrams/dp-overlap.gif)
 
-<sub><b>Figure 22.</b> Data parallelism with overlap. The backward pass finishes the last layer first, and the gradient of each layer leaves for the network (amber) as soon as it exists. Communication and computation then run at the same time, and the step ends sooner.</sub>
+<sub><b>Figure 26.</b> Data parallelism with overlap. The backward pass finishes the last layer first, and the gradient of each layer leaves for the network (amber) as soon as it exists. Communication and computation then run at the same time, and the step ends sooner.</sub>
 
-Figure 23 follows one layer through ZeRO-3, where no GPU holds the full weights.
+Figure 27 follows one layer through ZeRO-3, where no GPU holds the full weights.
 
 ![ZeRO-3 borrowing the weights of one layer](assets/diagrams/zero-3.gif)
 
-<sub><b>Figure 23.</b> ZeRO-3 on one layer. Each GPU stores only its own shard of the weights. Before the layer runs, the GPUs gather the full weights over the network (amber), use them, and free them again, so the full weights of only one layer are in memory at a time.</sub>
+<sub><b>Figure 27.</b> ZeRO-3 on one layer. Each GPU stores only its own shard of the weights. Before the layer runs, the GPUs gather the full weights over the network (amber), use them, and free them again, so the full weights of only one layer are in memory at a time.</sub>
 
-Figure 24 follows one tensor through a transformer block and shows where its layout changes.
+Figure 28 follows one tensor through a transformer block and shows where its layout changes.
 
 ![One tensor through a block under sequence parallelism](assets/diagrams/sp-flow.gif)
 
-<sub><b>Figure 24.</b> Sequence parallelism through one transformer block. Between the large layers the tensor is split by tokens, and each GPU holds its own share. An all-gather (amber) rebuilds the full tensor for a large layer, and a reduce-scatter (amber) splits it again afterwards.</sub>
+<sub><b>Figure 28.</b> Sequence parallelism through one transformer block. Between the large layers the tensor is split by tokens, and each GPU holds its own share. An all-gather (amber) rebuilds the full tensor for a large layer, and a reduce-scatter (amber) splits it again afterwards.</sub>
 
-Figure 25 shows ring attention, the exchange at the centre of context parallelism.
+Figure 29 shows ring attention, the exchange at the centre of context parallelism.
 
 ![Keys and values going round the ring](assets/diagrams/cp-ring.gif)
 
-<sub><b>Figure 25.</b> Ring attention. Each GPU keeps its own queries while the blocks of keys and values move one GPU along the ring per step (amber). The attention output of each GPU builds up step by step and is complete after one trip round the ring.</sub>
+<sub><b>Figure 29.</b> Ring attention. Each GPU keeps its own queries while the blocks of keys and values move one GPU along the ring per step (amber). The attention output of each GPU builds up step by step and is complete after one trip round the ring.</sub>
+
+Figure 30 fills in the timetable of a four-GPU pipeline one tick at a time, under two schedules.
+
+![Two pipeline timetables filling in](assets/diagrams/pp-timetable.gif)
+
+<sub><b>Figure 30.</b> A pipeline of four GPUs working through eight microbatches. White cells are forward passes, dark blue cells are backward passes and grey cells are idle time. The upper timetable runs every forward pass first. The lower one starts the backward passes early, so each GPU holds only a few microbatches at once, and both finish at the same tick.</sub>
 
 ## Setup
 
@@ -451,13 +518,13 @@ runs.
 
 ## How to work through a module
 
-Every module is studied in the same five steps, shown in Figure 26: read the
+Every module is studied in the same five steps, shown in Figure 31: read the
 tutorial, check the worked example, run a notebook, change the scripts, and answer the
 questions.
 
 ![How to work through a module](assets/sketches/sketch-module.svg)
 
-<sub><b>Figure 26.</b> The five steps for studying one module, from left to right. Read the idea in the README, check a small example by hand in the walkthrough, predict and then run the notebook, change the scripts in `src/`, and test yourself on the questions.</sub>
+<sub><b>Figure 31.</b> The five steps for studying one module, from left to right. Read the idea in the README, check a small example by hand in the walkthrough, predict and then run the notebook, change the scripts in `src/`, and test yourself on the questions.</sub>
 
 Every module folder has the same contents:
 
@@ -529,19 +596,22 @@ terms where they first appear.
 | **Collective** | An operation every rank takes part in at once, such as adding up a number that each holds. |
 | **All-reduce** | The collective that leaves every rank holding the sum of what all of them had. |
 | **Shard** | The piece one GPU holds of something that has been cut up. |
+| **All-to-all** | The collective in which every rank sends a different piece to every other rank. |
+| **Stage** | A run of neighbouring layers placed on one GPU in a pipeline. |
+| **Microbatch** | A small part of a batch that travels through a pipeline on its own. |
+| **Expert** | One of several feed-forward networks in a layer. A token passes through only a few of them. |
+| **Router** | The small layer that chooses which experts a token visits. |
 | **NVLink** | A fast direct connection between GPUs in the same machine. |
 | **bf16** | A number format of 16 bits in place of 32. It halves the memory and is usually accurate enough. |
 
 ## Where the route goes next
 
-These modules are not written yet. They are the topics that follow module 08, and
+These modules are not written yet. They are the topics that follow module 10, and
 the table gives the problem each one starts from.
 
 | Next | The problem it addresses |
 |---|---|
-| Pipeline parallelism | The model is deeper than one machine can hold, so different layers run on different machines. |
-| Mixture of experts | A model needs more parameters without more arithmetic per token. |
-| Putting it together | There are five ways to split a job, and one configuration to choose. |
+| Putting it together | There are seven ways to split a job, and one configuration to choose. |
 | Clusters and fault tolerance | A machine fails at hour 300 of a 400-hour run. |
 | Profiling and benchmarking | The GPUs are busy a third of the time and the cause is unknown. |
 

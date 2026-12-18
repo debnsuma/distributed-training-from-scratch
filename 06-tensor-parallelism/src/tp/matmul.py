@@ -29,7 +29,9 @@ if rank == 0:
     print(f"W = {W.int().tolist()}")
     print(f"X @ W on one GPU = {expected.int().tolist()}\n")
 
-# ---- split W by columns: every rank has all of X and one column of W ----
+# ============================================================
+# Split W by columns: every rank has all of X and one column of W
+# ============================================================
 my_column = W[:, rank : rank + 1]
 partial = X @ my_column
 show("column split: each rank computes one column of the answer", partial)
@@ -39,7 +41,9 @@ dist.all_gather_into_tensor(columns.view(-1), partial.contiguous().view(-1))    
 by_columns = columns.T
 assert torch.equal(by_columns, expected)
 
-# ---- split W by rows: every rank has one column of X and one row of W ----
+# ============================================================
+# Split W by rows: every rank has one column of X and one row of W
+# ============================================================
 my_inputs, my_row = X[:, rank : rank + 1], W[rank : rank + 1, :]
 partial = my_inputs @ my_row
 show("\nrow split: each rank computes a full-size piece of the answer", partial)
@@ -48,7 +52,9 @@ by_rows = partial.clone()
 dist.all_reduce(by_rows)                                                         # added together
 assert torch.equal(by_rows, expected)
 
-# ---- two layers: columns first, rows second, and nothing sent in between ----
+# ============================================================
+# Two layers: columns first, rows second, and nothing sent in between
+# ============================================================
 W1 = torch.tensor([[1., 3.], [2., 4.]], device="cuda")
 W2 = torch.tensor([[1., 3.], [2., 4.]], device="cuda")
 hidden = X @ W1[:, rank : rank + 1]          # my slice of the first layer's output

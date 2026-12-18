@@ -26,7 +26,9 @@ def my_slice(length):
     return slice(rank * size, (rank + 1) * size)
 
 
-# ---- the three collectives ----
+# ============================================================
+# The three collectives
+# ============================================================
 
 def all_reduce(x, name="all-reduce"):
     """Every rank holds a full-size piece. Afterwards every rank holds their sum."""
@@ -59,7 +61,9 @@ def all_gather_tokens(x):
     return torch.cat(everyone, dim=TOKEN_DIM)
 
 
-# ---- the same collectives, taught to run backwards ----
+# ============================================================
+# The same collectives, taught to run backwards
+# ============================================================
 # Autograd has to know what each one does to a gradient. The rule is a mirror:
 # whatever a collective does on the way forward, its partner does on the way back.
 
@@ -111,7 +115,9 @@ class ScatterTokens(torch.autograd.Function):
         return all_gather_tokens(grad)
 
 
-# ---- linear layers that keep one slice of the weight ----
+# ============================================================
+# Linear layers that keep one slice of the weight
+# ============================================================
 
 class ColumnParallelLinear(nn.Module):
     """Keeps a slice of the output features. Needs the whole input, sends nothing."""

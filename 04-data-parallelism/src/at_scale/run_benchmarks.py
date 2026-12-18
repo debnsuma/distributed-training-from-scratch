@@ -25,7 +25,9 @@ base = {
     'n_epochs': 5,
 }
 
-# --- What to benchmark ---
+# ============================================================
+# What to benchmark
+# ============================================================
 # Models sized for H100: base (64M), large (250M), xlarge (730M)
 model_sizes = ['base', 'large', 'xlarge']
 gpu_counts = [g for g in [2, 4, 8] if g <= NUM_GPUS]
@@ -60,7 +62,9 @@ for msz, use_amp, ga in test_configs:
     print(f"Model: {msz} | {amp_tag} | {ga_tag}")
     print(f"{'='*60}")
 
-    # --- Single GPU baseline ---
+    # ============================================================
+    # Single GPU baseline
+    # ============================================================
     run_num += 1
     print(f"\n  [{run_num}/{total_runs}] Single GPU baseline...")
     r = run([sys.executable, 'train_single_gpu.py', cfg_str])

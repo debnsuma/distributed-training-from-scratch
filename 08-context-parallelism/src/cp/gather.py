@@ -16,7 +16,9 @@ name = f"gather-{world}-{tokens}-{layout}"
 result = {"mode": "gather", "gpus": world, "tokens": tokens, "layout": layout,
           "scores": [mine, tokens], "score_gb": cp.score_gb(mine, tokens)}
 
-# ---- ask before allocating: each rank scores its own queries against every key ----
+# ============================================================
+# Ask before allocating: each rank scores its own queries against every key
+# ============================================================
 if not cp.everyone_fits(mine, tokens):
     cp.report(name, {**result, "status": "does not fit"},
               f"all-gather on {world} GPUs, {tokens:,} tokens: the {mine:,} x {tokens:,} score block needs "

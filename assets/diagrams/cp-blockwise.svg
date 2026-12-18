@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T03:57:26.419779</dc:date>
+    <dc:date>2026-12-18T20:02:52.722905</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ L 145.44 4.32
 L 145.44 112.32 
 L 4.32 112.32 
 z
-" clip-path="url(#p0e5ab502ff)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p35e368ffdc)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 177.12 4.32 
@@ -40,7 +40,7 @@ L 318.24 4.32
 L 318.24 112.32 
 L 177.12 112.32 
 z
-" clip-path="url(#p0e5ab502ff)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p35e368ffdc)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 349.92 4.32 
@@ -48,7 +48,7 @@ L 491.04 4.32
 L 491.04 112.32 
 L 349.92 112.32 
 z
-" clip-path="url(#p0e5ab502ff)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p35e368ffdc)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 522.72 4.32 
@@ -56,7 +56,7 @@ L 663.84 4.32
 L 663.84 112.32 
 L 522.72 112.32 
 z
-" clip-path="url(#p0e5ab502ff)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p35e368ffdc)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- block 0 arrives -->
@@ -618,7 +618,7 @@ L 149.76 58.68
 L 166.32 58.68 
 L 166.32 61.56 
 z
-" clip-path="url(#p0e5ab502ff)"/>
+" clip-path="url(#p35e368ffdc)"/>
    </g>
    <g id="text_5">
     <!-- carried forward -->
@@ -842,7 +842,7 @@ L 322.56 58.68
 L 339.12 58.68 
 L 339.12 61.56 
 z
-" clip-path="url(#p0e5ab502ff)"/>
+" clip-path="url(#p35e368ffdc)"/>
    </g>
    <g id="text_12">
     <!-- block 1 arrives -->
@@ -987,7 +987,7 @@ L 495.36 58.68
 L 511.92 58.68 
 L 511.92 61.56 
 z
-" clip-path="url(#p0e5ab502ff)"/>
+" clip-path="url(#p35e368ffdc)"/>
    </g>
    <g id="text_16">
     <!-- carried forward -->
@@ -1211,7 +1211,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p0e5ab502ff">
+  <clipPath id="p35e368ffdc">
    <rect x="-36" y="-122.4" width="748.8" height="309.6"/>
   </clipPath>
  </defs>

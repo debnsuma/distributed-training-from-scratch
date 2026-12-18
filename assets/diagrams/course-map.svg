@@ -1,9 +1,9 @@
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="830.88pt" height="337.791192pt" viewBox="0 0 830.88 337.791192" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="830.88pt" height="392.511192pt" viewBox="0 0 830.88 392.511192" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T03:56:40.917683</dc:date>
+    <dc:date>2026-12-18T20:02:04.444794</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -18,8 +18,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 337.791192 
-L 830.88 337.791192 
+   <path d="M 0 392.511192 
+L 830.88 392.511192 
 L 830.88 0 
 L 0 0 
 z
@@ -32,7 +32,7 @@ L 452.16 33.48
 L 452.16 65.16 
 L 364.32 65.16 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 457.92 33.48 
@@ -40,7 +40,7 @@ L 545.76 33.48
 L 545.76 65.16 
 L 457.92 65.16 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 551.52 33.48 
@@ -48,7 +48,7 @@ L 639.36 33.48
 L 639.36 65.16 
 L 551.52 65.16 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 645.12 33.48 
@@ -56,7 +56,7 @@ L 732.96 33.48
 L 732.96 65.16 
 L 645.12 65.16 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 738.72 33.48 
@@ -64,7 +64,7 @@ L 826.56 33.48
 L 826.56 65.16 
 L 738.72 65.16 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 364.32 70.92 
@@ -72,7 +72,7 @@ L 452.16 70.92
 L 452.16 102.6 
 L 364.32 102.6 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 457.92 70.92 
@@ -80,7 +80,7 @@ L 545.76 70.92
 L 545.76 102.6 
 L 457.92 102.6 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 551.52 70.92 
@@ -88,7 +88,7 @@ L 639.36 70.92
 L 639.36 102.6 
 L 551.52 102.6 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 645.12 70.92 
@@ -96,7 +96,7 @@ L 732.96 70.92
 L 732.96 102.6 
 L 645.12 102.6 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 738.72 70.92 
@@ -104,7 +104,7 @@ L 826.56 70.92
 L 826.56 102.6 
 L 738.72 102.6 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 364.32 108.36 
@@ -112,7 +112,7 @@ L 452.16 108.36
 L 452.16 140.04 
 L 364.32 140.04 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 457.92 108.36 
@@ -120,7 +120,7 @@ L 545.76 108.36
 L 545.76 140.04 
 L 457.92 140.04 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 551.52 108.36 
@@ -128,7 +128,7 @@ L 639.36 108.36
 L 639.36 140.04 
 L 551.52 140.04 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 645.12 108.36 
@@ -136,7 +136,7 @@ L 732.96 108.36
 L 732.96 140.04 
 L 645.12 140.04 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 738.72 108.36 
@@ -144,7 +144,7 @@ L 826.56 108.36
 L 826.56 140.04 
 L 738.72 140.04 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 364.32 145.8 
@@ -152,7 +152,7 @@ L 452.16 145.8
 L 452.16 177.48 
 L 364.32 177.48 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
     <path d="M 457.92 145.8 
@@ -160,7 +160,7 @@ L 545.76 145.8
 L 545.76 177.48 
 L 457.92 177.48 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
     <path d="M 551.52 145.8 
@@ -168,7 +168,7 @@ L 639.36 145.8
 L 639.36 177.48 
 L 551.52 177.48 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_20">
     <path d="M 645.12 145.8 
@@ -176,7 +176,7 @@ L 732.96 145.8
 L 732.96 177.48 
 L 645.12 177.48 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_21">
     <path d="M 738.72 145.8 
@@ -184,7 +184,7 @@ L 826.56 145.8
 L 826.56 177.48 
 L 738.72 177.48 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_22">
     <path d="M 364.32 183.24 
@@ -192,7 +192,7 @@ L 452.16 183.24
 L 452.16 214.92 
 L 364.32 214.92 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_23">
     <path d="M 457.92 183.24 
@@ -200,7 +200,7 @@ L 545.76 183.24
 L 545.76 214.92 
 L 457.92 214.92 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_24">
     <path d="M 551.52 183.24 
@@ -208,7 +208,7 @@ L 639.36 183.24
 L 639.36 214.92 
 L 551.52 214.92 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_25">
     <path d="M 645.12 183.24 
@@ -216,7 +216,7 @@ L 732.96 183.24
 L 732.96 214.92 
 L 645.12 214.92 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_26">
     <path d="M 738.72 183.24 
@@ -224,7 +224,7 @@ L 826.56 183.24
 L 826.56 214.92 
 L 738.72 214.92 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_27">
     <path d="M 364.32 220.68 
@@ -232,7 +232,7 @@ L 452.16 220.68
 L 452.16 252.36 
 L 364.32 252.36 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_28">
     <path d="M 457.92 220.68 
@@ -240,7 +240,7 @@ L 545.76 220.68
 L 545.76 252.36 
 L 457.92 252.36 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_29">
     <path d="M 551.52 220.68 
@@ -248,7 +248,7 @@ L 639.36 220.68
 L 639.36 252.36 
 L 551.52 252.36 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_30">
     <path d="M 645.12 220.68 
@@ -256,7 +256,7 @@ L 732.96 220.68
 L 732.96 252.36 
 L 645.12 252.36 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_31">
     <path d="M 738.72 220.68 
@@ -264,7 +264,7 @@ L 826.56 220.68
 L 826.56 252.36 
 L 738.72 252.36 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_32">
     <path d="M 364.32 258.12 
@@ -272,7 +272,7 @@ L 452.16 258.12
 L 452.16 289.8 
 L 364.32 289.8 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_33">
     <path d="M 457.92 258.12 
@@ -280,7 +280,7 @@ L 545.76 258.12
 L 545.76 289.8 
 L 457.92 289.8 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_34">
     <path d="M 551.52 258.12 
@@ -288,7 +288,7 @@ L 639.36 258.12
 L 639.36 289.8 
 L 551.52 289.8 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_35">
     <path d="M 645.12 258.12 
@@ -296,7 +296,7 @@ L 732.96 258.12
 L 732.96 289.8 
 L 645.12 289.8 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_36">
     <path d="M 738.72 258.12 
@@ -304,7 +304,87 @@ L 826.56 258.12
 L 826.56 289.8 
 L 738.72 289.8 
 z
-" clip-path="url(#pdf4492242b)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 364.32 295.56 
+L 452.16 295.56 
+L 452.16 327.24 
+L 364.32 327.24 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 457.92 295.56 
+L 545.76 295.56 
+L 545.76 327.24 
+L 457.92 327.24 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 551.52 295.56 
+L 639.36 295.56 
+L 639.36 327.24 
+L 551.52 327.24 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 645.12 295.56 
+L 732.96 295.56 
+L 732.96 327.24 
+L 645.12 327.24 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 738.72 295.56 
+L 826.56 295.56 
+L 826.56 327.24 
+L 738.72 327.24 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 364.32 333 
+L 452.16 333 
+L 452.16 364.68 
+L 364.32 364.68 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 457.92 333 
+L 545.76 333 
+L 545.76 364.68 
+L 457.92 364.68 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 551.52 333 
+L 639.36 333 
+L 639.36 364.68 
+L 551.52 364.68 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 645.12 333 
+L 732.96 333 
+L 732.96 364.68 
+L 645.12 364.68 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 738.72 333 
+L 826.56 333 
+L 826.56 364.68 
+L 738.72 364.68 
+z
+" clip-path="url(#p6979b9fb7c)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Technique -->
@@ -1920,8 +2000,203 @@ z
     </g>
    </g>
    <g id="text_57">
+    <!-- Pipeline parallelism -->
+    <g transform="translate(4.32 314.258273) scale(0.110448 -0.110448)">
+     <use xlink:href="#LiberationSans-33"/>
+     <use xlink:href="#LiberationSans-4c" transform="translate(66.703125 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(88.921875 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(144.53125 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(200.140625 0)"/>
+     <use xlink:href="#LiberationSans-4c" transform="translate(222.359375 0)"/>
+     <use xlink:href="#LiberationSans-51" transform="translate(244.578125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(300.1875 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(355.796875 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(383.578125 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(439.1875 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(494.796875 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(528.09375 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(583.703125 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(605.921875 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(628.140625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(683.75 0)"/>
+     <use xlink:href="#LiberationSans-4c" transform="translate(705.96875 0)"/>
+     <use xlink:href="#LiberationSans-56" transform="translate(728.1875 0)"/>
+     <use xlink:href="#LiberationSans-50" transform="translate(778.1875 0)"/>
+    </g>
+   </g>
+   <g id="text_58">
+    <!-- layers, by depth -->
+    <g style="fill: #555555" transform="translate(198.72 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-4f"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(22.21875 0)"/>
+     <use xlink:href="#LiberationSans-5c" transform="translate(77.828125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(127.828125 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(183.4375 0)"/>
+     <use xlink:href="#LiberationSans-56" transform="translate(216.734375 0)"/>
+     <use xlink:href="#LiberationSans-f" transform="translate(266.734375 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(294.515625 0)"/>
+     <use xlink:href="#LiberationSans-45" transform="translate(322.296875 0)"/>
+     <use xlink:href="#LiberationSans-5c" transform="translate(377.90625 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(427.90625 0)"/>
+     <use xlink:href="#LiberationSans-47" transform="translate(455.6875 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(511.296875 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(566.90625 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(622.515625 0)"/>
+     <use xlink:href="#LiberationSans-4b" transform="translate(650.296875 0)"/>
+    </g>
+   </g>
+   <g id="text_59">
+    <!-- 1/N -->
+    <g transform="translate(400.307657 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-14"/>
+     <use xlink:href="#LiberationSans-12" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-31" transform="translate(83.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_60">
+    <!-- 1/N -->
+    <g transform="translate(493.907657 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-14"/>
+     <use xlink:href="#LiberationSans-12" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-31" transform="translate(83.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_61">
+    <!-- 1/N -->
+    <g transform="translate(587.507656 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-14"/>
+     <use xlink:href="#LiberationSans-12" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-31" transform="translate(83.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_62">
+    <!-- 1/N -->
+    <g transform="translate(681.107656 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-14"/>
+     <use xlink:href="#LiberationSans-12" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-31" transform="translate(83.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_63">
+    <!-- 1/N -->
+    <g transform="translate(774.707656 314.038406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-14"/>
+     <use xlink:href="#LiberationSans-12" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-31" transform="translate(83.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_64">
+    <!-- Expert parallelism -->
+    <g transform="translate(4.32 351.698273) scale(0.110448 -0.110448)">
+     <defs>
+      <path id="LiberationSans-28" d="M 525 0 
+L 525 4403 
+L 3866 4403 
+L 3866 3916 
+L 1122 3916 
+L 1122 2503 
+L 3678 2503 
+L 3678 2022 
+L 1122 2022 
+L 1122 488 
+L 3994 488 
+L 3994 0 
+L 525 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#LiberationSans-28"/>
+     <use xlink:href="#LiberationSans-5b" transform="translate(66.703125 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(116.703125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(172.3125 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(227.921875 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(261.21875 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(289 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(316.78125 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(372.390625 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(428 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(461.296875 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(516.90625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(539.125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(561.34375 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(616.953125 0)"/>
+     <use xlink:href="#LiberationSans-4c" transform="translate(639.171875 0)"/>
+     <use xlink:href="#LiberationSans-56" transform="translate(661.390625 0)"/>
+     <use xlink:href="#LiberationSans-50" transform="translate(711.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_65">
+    <!-- the experts -->
+    <g style="fill: #555555" transform="translate(198.72 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-57"/>
+     <use xlink:href="#LiberationSans-4b" transform="translate(27.78125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(83.390625 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(139 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(166.78125 0)"/>
+     <use xlink:href="#LiberationSans-5b" transform="translate(222.390625 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(272.390625 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(328 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(383.609375 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(416.90625 0)"/>
+     <use xlink:href="#LiberationSans-56" transform="translate(444.6875 0)"/>
+    </g>
+   </g>
+   <g id="text_66">
+    <!-- partly -->
+    <g style="fill: #ffffff" transform="translate(395.775572 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-53"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(111.21875 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(144.515625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(172.296875 0)"/>
+     <use xlink:href="#LiberationSans-5c" transform="translate(194.515625 0)"/>
+    </g>
+   </g>
+   <g id="text_67">
+    <!-- partly -->
+    <g style="fill: #ffffff" transform="translate(489.375572 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-53"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(111.21875 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(144.515625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(172.296875 0)"/>
+     <use xlink:href="#LiberationSans-5c" transform="translate(194.515625 0)"/>
+    </g>
+   </g>
+   <g id="text_68">
+    <!-- partly -->
+    <g style="fill: #ffffff" transform="translate(582.975571 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-53"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(55.609375 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(111.21875 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(144.515625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(172.296875 0)"/>
+     <use xlink:href="#LiberationSans-5c" transform="translate(194.515625 0)"/>
+    </g>
+   </g>
+   <g id="text_69">
+    <!-- whole -->
+    <g transform="translate(675.721723 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-5a"/>
+     <use xlink:href="#LiberationSans-4b" transform="translate(72.21875 0)"/>
+     <use xlink:href="#LiberationSans-52" transform="translate(127.828125 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(183.4375 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(205.65625 0)"/>
+    </g>
+   </g>
+   <g id="text_70">
+    <!-- whole -->
+    <g transform="translate(769.321723 351.478406) scale(0.101952 -0.101952)">
+     <use xlink:href="#LiberationSans-5a"/>
+     <use xlink:href="#LiberationSans-4b" transform="translate(72.21875 0)"/>
+     <use xlink:href="#LiberationSans-52" transform="translate(127.828125 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(183.4375 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(205.65625 0)"/>
+    </g>
+   </g>
+   <g id="text_71">
     <!-- Data parallelism divides nothing: every GPU holds everything, and the gain is a larger batch -->
-    <g style="fill: #555555" transform="translate(4.32 331.318406) scale(0.101952 -0.101952)">
+    <g style="fill: #555555" transform="translate(4.32 386.038406) scale(0.101952 -0.101952)">
      <defs>
       <path id="LiberationSans-1d" d="M 584 2734 
 L 584 3381 
@@ -2079,8 +2354,8 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pdf4492242b">
-   <rect x="-36" y="-103.32" width="892.8" height="460.8"/>
+  <clipPath id="p6979b9fb7c">
+   <rect x="-36" y="-103.32" width="892.8" height="540"/>
   </clipPath>
  </defs>
 </svg>

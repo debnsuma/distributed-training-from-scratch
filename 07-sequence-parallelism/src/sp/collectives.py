@@ -28,11 +28,15 @@ def show(title, mine):
 partial = (rank * 99 + 1) * torch.arange(1.0, TOKENS * HIDDEN + 1, device="cuda").view(1, TOKENS, HIDDEN)
 show("before: every rank holds a partial sum for all 4 tokens", partial)
 
-# ---- one step: all-reduce ----
+# ============================================================
+# One step: all-reduce
+# ============================================================
 summed = all_reduce(partial.clone())
 show("\nall-reduce: every rank holds the sum for all 4 tokens", summed)
 
-# ---- two steps: reduce-scatter, then all-gather ----
+# ============================================================
+# Two steps: reduce-scatter, then all-gather
+# ============================================================
 scattered = reduce_scatter_tokens(partial.clone())
 show("\nreduce-scatter: each rank holds the sum for its own 2 tokens", scattered)
 

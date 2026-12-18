@@ -72,7 +72,9 @@ def main():
                     loss = loss_fn(out, y_local) / grad_accum_steps
                 scaler.scale(loss).backward()
 
-            # --- Fixed global loss logging ---
+            # ============================================================
+            # Fixed global loss logging
+            # ============================================================
             loss_val = loss.detach() * grad_accum_steps
             dist.all_reduce(loss_val, op=dist.ReduceOp.SUM)
             epoch_loss += (loss_val.item() / world_size)

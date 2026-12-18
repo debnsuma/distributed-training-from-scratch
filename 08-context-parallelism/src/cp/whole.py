@@ -9,7 +9,9 @@ assert world == 1, "run this one with a single rank"
 result = {"mode": "whole", "gpus": 1, "tokens": tokens, "scores": [tokens, tokens],
           "score_gb": cp.score_gb(tokens, tokens)}
 
-# ---- ask before allocating: the score table is tokens by tokens ----
+# ============================================================
+# Ask before allocating: the score table is tokens by tokens
+# ============================================================
 if not cp.everyone_fits(tokens, tokens):
     cp.report(f"whole-{tokens}", {**result, "status": "does not fit"},
               f"one GPU, {tokens:,} tokens: the {tokens:,} x {tokens:,} score table needs "

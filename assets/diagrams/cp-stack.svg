@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T03:57:29.484365</dc:date>
+    <dc:date>2026-12-18T20:02:55.741761</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ L 122.4 4.32
 L 122.4 70.56 
 L 4.32 70.56 
 z
-" clip-path="url(#p6153fc41cf)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p302007e4cd)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 141.12 4.32 
@@ -40,7 +40,7 @@ L 259.2 4.32
 L 259.2 70.56 
 L 141.12 70.56 
 z
-" clip-path="url(#p6153fc41cf)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p302007e4cd)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 277.92 4.32 
@@ -48,7 +48,7 @@ L 396 4.32
 L 396 70.56 
 L 277.92 70.56 
 z
-" clip-path="url(#p6153fc41cf)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p302007e4cd)" style="fill: #ffb703; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 414.72 4.32 
@@ -56,7 +56,7 @@ L 532.8 4.32
 L 532.8 70.56 
 L 414.72 70.56 
 z
-" clip-path="url(#p6153fc41cf)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p302007e4cd)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 551.52 4.32 
@@ -64,7 +64,7 @@ L 669.6 4.32
 L 669.6 70.56 
 L 551.52 70.56 
 z
-" clip-path="url(#p6153fc41cf)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#p302007e4cd)" style="fill: #ffffff; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- layer norm -->
@@ -614,7 +614,7 @@ L 125.28 37.8
 L 131.76 37.8 
 L 131.76 40.68 
 z
-" clip-path="url(#p6153fc41cf)"/>
+" clip-path="url(#p302007e4cd)"/>
    </g>
    <g id="text_7">
     <!-- ring attention -->
@@ -732,7 +732,7 @@ L 262.08 37.8
 L 268.56 37.8 
 L 268.56 40.68 
 z
-" clip-path="url(#p6153fc41cf)"/>
+" clip-path="url(#p302007e4cd)"/>
    </g>
    <g id="text_10">
     <!-- output -->
@@ -813,7 +813,7 @@ L 398.88 37.8
 L 405.36 37.8 
 L 405.36 40.68 
 z
-" clip-path="url(#p6153fc41cf)"/>
+" clip-path="url(#p302007e4cd)"/>
    </g>
    <g id="text_13">
     <!-- norm and FFN -->
@@ -899,7 +899,7 @@ L 535.68 37.8
 L 542.16 37.8 
 L 542.16 40.68 
 z
-" clip-path="url(#p6153fc41cf)"/>
+" clip-path="url(#p302007e4cd)"/>
    </g>
    <g id="text_16">
     <!-- every GPU in the context group runs this on its own slice of the sequence -->
@@ -1114,7 +1114,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p6153fc41cf">
+  <clipPath id="p302007e4cd">
    <rect x="-36" y="-125.28" width="748.8" height="273.6"/>
   </clipPath>
  </defs>

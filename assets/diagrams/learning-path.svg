@@ -3,7 +3,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T03:56:31.146971</dc:date>
+    <dc:date>2026-12-18T20:01:54.648411</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,7 +32,7 @@ L 184.32 27.831192
 L 184.32 72.471192 
 L 4.32 72.471192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 4.32 82.551192 
@@ -40,7 +40,7 @@ L 184.32 82.551192
 L 184.32 127.191192 
 L 4.32 127.191192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 4.32 137.271192 
@@ -48,7 +48,7 @@ L 184.32 137.271192
 L 184.32 181.911192 
 L 4.32 181.911192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #2f5d8a; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 214.56 27.831192 
@@ -56,7 +56,7 @@ L 394.56 27.831192
 L 394.56 72.471192 
 L 214.56 72.471192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #4f86b5; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #4f86b5; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 214.56 82.551192 
@@ -64,7 +64,7 @@ L 394.56 82.551192
 L 394.56 127.191192 
 L 214.56 127.191192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #4f86b5; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #4f86b5; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 424.8 27.831192 
@@ -72,7 +72,7 @@ L 604.8 27.831192
 L 604.8 72.471192 
 L 424.8 72.471192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 424.8 82.551192 
@@ -80,7 +80,7 @@ L 604.8 82.551192
 L 604.8 127.191192 
 L 424.8 127.191192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 424.8 137.271192 
@@ -88,7 +88,7 @@ L 604.8 137.271192
 L 604.8 181.911192 
 L 424.8 181.911192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 424.8 191.991192 
@@ -96,7 +96,7 @@ L 604.8 191.991192
 L 604.8 236.631192 
 L 424.8 236.631192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 424.8 246.711192 
@@ -104,7 +104,7 @@ L 604.8 246.711192
 L 604.8 291.351192 
 L 424.8 291.351192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 424.8 301.431192 
@@ -112,7 +112,7 @@ L 604.8 301.431192
 L 604.8 346.071192 
 L 424.8 346.071192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #7fb7d9; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 635.04 27.831192 
@@ -120,7 +120,7 @@ L 815.04 27.831192
 L 815.04 72.471192 
 L 635.04 72.471192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 635.04 82.551192 
@@ -128,7 +128,7 @@ L 815.04 82.551192
 L 815.04 127.191192 
 L 635.04 127.191192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 635.04 137.271192 
@@ -136,7 +136,7 @@ L 815.04 137.271192
 L 815.04 181.911192 
 L 635.04 181.911192 
 z
-" clip-path="url(#pf208446b9f)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
+" clip-path="url(#pd1b7fc16a6)" style="fill: #cde7f0; stroke: #000000; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- One GPU and its limits -->
@@ -897,7 +897,7 @@ L 188.64 50.511192
 L 202.32 50.511192 
 L 202.32 54.111192 
 z
-" clip-path="url(#pf208446b9f)"/>
+" clip-path="url(#pd1b7fc16a6)"/>
    </g>
    <g id="text_8">
     <!-- Many GPUs talking -->
@@ -1154,7 +1154,7 @@ L 398.88 50.511192
 L 412.56 50.511192 
 L 412.56 54.111192 
 z
-" clip-path="url(#pf208446b9f)"/>
+" clip-path="url(#pd1b7fc16a6)"/>
    </g>
    <g id="text_13">
     <!-- Splitting the model -->
@@ -1598,8 +1598,59 @@ z
     </g>
    </g>
    <g id="text_25">
-    <!-- Mixture of experts -->
+    <!-- Expert parallelism -->
     <g transform="translate(462.24 326.389598) scale(0.101952 -0.101952)">
+     <defs>
+      <path id="LiberationSans-28" d="M 525 0 
+L 525 4403 
+L 3866 4403 
+L 3866 3916 
+L 1122 3916 
+L 1122 2503 
+L 3678 2503 
+L 3678 2022 
+L 1122 2022 
+L 1122 488 
+L 3994 488 
+L 3994 0 
+L 525 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#LiberationSans-28"/>
+     <use xlink:href="#LiberationSans-5b" transform="translate(66.703125 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(116.703125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(172.3125 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(227.921875 0)"/>
+     <use xlink:href="#LiberationSans-57" transform="translate(261.21875 0)"/>
+     <use xlink:href="#LiberationSans-3" transform="translate(289 0)"/>
+     <use xlink:href="#LiberationSans-53" transform="translate(316.78125 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(372.390625 0)"/>
+     <use xlink:href="#LiberationSans-55" transform="translate(428 0)"/>
+     <use xlink:href="#LiberationSans-44" transform="translate(461.296875 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(516.90625 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(539.125 0)"/>
+     <use xlink:href="#LiberationSans-48" transform="translate(561.34375 0)"/>
+     <use xlink:href="#LiberationSans-4f" transform="translate(616.953125 0)"/>
+     <use xlink:href="#LiberationSans-4c" transform="translate(639.171875 0)"/>
+     <use xlink:href="#LiberationSans-56" transform="translate(661.390625 0)"/>
+     <use xlink:href="#LiberationSans-50" transform="translate(711.390625 0)"/>
+    </g>
+   </g>
+   <g id="patch_18">
+    <path d="M 630.72 50.151192 
+L 622.8 46.191192 
+L 622.8 49.791192 
+L 609.12 49.791192 
+L 609.12 50.511192 
+L 622.8 50.511192 
+L 622.8 54.111192 
+z
+" clip-path="url(#pd1b7fc16a6)"/>
+   </g>
+   <g id="text_26">
+    <!-- Running it for real -->
+    <g style="fill: #555555" transform="translate(635.04 11.749598) scale(0.101952 -0.101952)">
      <defs>
       <path id="LiberationSans-49" d="M 1128 2972 
 L 1128 0 
@@ -1623,40 +1674,6 @@ L 1128 2972
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#LiberationSans-30"/>
-     <use xlink:href="#LiberationSans-4c" transform="translate(83.296875 0)"/>
-     <use xlink:href="#LiberationSans-5b" transform="translate(105.515625 0)"/>
-     <use xlink:href="#LiberationSans-57" transform="translate(155.515625 0)"/>
-     <use xlink:href="#LiberationSans-58" transform="translate(183.296875 0)"/>
-     <use xlink:href="#LiberationSans-55" transform="translate(238.90625 0)"/>
-     <use xlink:href="#LiberationSans-48" transform="translate(272.203125 0)"/>
-     <use xlink:href="#LiberationSans-3" transform="translate(327.8125 0)"/>
-     <use xlink:href="#LiberationSans-52" transform="translate(355.59375 0)"/>
-     <use xlink:href="#LiberationSans-49" transform="translate(411.203125 0)"/>
-     <use xlink:href="#LiberationSans-3" transform="translate(438.984375 0)"/>
-     <use xlink:href="#LiberationSans-48" transform="translate(466.765625 0)"/>
-     <use xlink:href="#LiberationSans-5b" transform="translate(522.375 0)"/>
-     <use xlink:href="#LiberationSans-53" transform="translate(572.375 0)"/>
-     <use xlink:href="#LiberationSans-48" transform="translate(627.984375 0)"/>
-     <use xlink:href="#LiberationSans-55" transform="translate(683.59375 0)"/>
-     <use xlink:href="#LiberationSans-57" transform="translate(716.890625 0)"/>
-     <use xlink:href="#LiberationSans-56" transform="translate(744.671875 0)"/>
-    </g>
-   </g>
-   <g id="patch_18">
-    <path d="M 630.72 50.151192 
-L 622.8 46.191192 
-L 622.8 49.791192 
-L 609.12 49.791192 
-L 609.12 50.511192 
-L 622.8 50.511192 
-L 622.8 54.111192 
-z
-" clip-path="url(#pf208446b9f)"/>
-   </g>
-   <g id="text_26">
-    <!-- Running it for real -->
-    <g style="fill: #555555" transform="translate(635.04 11.749598) scale(0.101952 -0.101952)">
      <use xlink:href="#LiberationSans-35"/>
      <use xlink:href="#LiberationSans-58" transform="translate(72.21875 0)"/>
      <use xlink:href="#LiberationSans-51" transform="translate(127.828125 0)"/>
@@ -1956,7 +1973,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pf208446b9f">
+  <clipPath id="pd1b7fc16a6">
    <rect x="-36" y="-100.328808" width="892.8" height="504"/>
   </clipPath>
  </defs>

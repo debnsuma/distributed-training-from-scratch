@@ -36,7 +36,9 @@ for msz in model_sizes:
     print(f"Model: {msz}")
     print(f"{'='*60}")
 
-    # --- Single GPU baseline ---
+    # ============================================================
+    # Single GPU baseline
+    # ============================================================
     print(f"\n  [1] Single GPU baseline...")
     r = run([sys.executable, 'train_single_gpu.py', cfg_str])
     if r: all_results.append(r); print(f"    avg_epoch={r['avg_epoch_time']:.4f}s")
@@ -45,17 +47,23 @@ for msz in model_sizes:
         tr = [sys.executable, '-m', 'torch.distributed.run', '--nproc_per_node', str(ng), '--master_port',
               str(29500 + len(all_results))]
 
-        # --- Naive DP ---
+        # ============================================================
+        # Naive DP
+        # ============================================================
         print(f"\n  [2] DP Naive, {ng} GPUs...")
         r = run(tr + ['train_dp_naive.py', cfg_str])
         if r: all_results.append(r); print(f"    avg_epoch={r['avg_epoch_time']:.4f}s, comm={r.get('avg_comm_time',0):.4f}s")
 
-        # --- Interleaved DP ---
+        # ============================================================
+        # Interleaved DP
+        # ============================================================
         print(f"\n  [3] DP Interleaved, {ng} GPUs...")
         r = run(tr + ['train_dp_interleaved.py', cfg_str])
         if r: all_results.append(r); print(f"    avg_epoch={r['avg_epoch_time']:.4f}s")
 
-        # --- PyTorch DDP ---
+        # ============================================================
+        # PyTorch DDP
+        # ============================================================
         print(f"\n  [4] PyTorch DDP, {ng} GPUs...")
         r = run(tr + ['train_ddp_builtin.py', cfg_str])
         if r: all_results.append(r); print(f"    avg_epoch={r['avg_epoch_time']:.4f}s")

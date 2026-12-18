@@ -27,7 +27,9 @@ def build():
     return GPT(layers=LAYERS).eval()
 
 
-# ---- the reference: the whole model on this one GPU ----
+# ============================================================
+# The reference: the whole model on this one GPU
+# ============================================================
 whole = build().cuda()
 loss = whole(batch)
 loss.backward()
@@ -37,7 +39,9 @@ reference = {"loss": loss.item(),
 
 scale = reference["layer norm gain"].abs().max().item()         # how big a gradient is, for comparison
 
-# ---- the two split versions, compared with it ----
+# ============================================================
+# The two split versions, compared with it
+# ============================================================
 rows = []
 for name, strategy in (("tensor parallel", vanilla_tp), ("tensor + sequence parallel", tp_sp)):
     model = strategy.split(build()).cuda()

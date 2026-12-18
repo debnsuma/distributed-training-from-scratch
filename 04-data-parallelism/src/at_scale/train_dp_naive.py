@@ -65,7 +65,9 @@ def main():
 
             scaler.scale(loss).backward()
 
-            # --- Fixed global loss logging ---
+            # ============================================================
+            # Fixed global loss logging
+            # ============================================================
             loss_val = loss.detach() * grad_accum_steps
             dist.all_reduce(loss_val, op=dist.ReduceOp.SUM)
             epoch_loss += (loss_val.item() / world_size)
@@ -76,7 +78,9 @@ def main():
                 # Unscale before manual allreduce
                 scaler.unscale_(optimizer)
 
-                # === COMMUNICATION: AllReduce ALL gradients (BLOCKING) ===
+                # ============================================================
+                # COMMUNICATION: AllReduce ALL gradients (BLOCKING)
+                # ============================================================
                 torch.cuda.synchronize()
                 tc0 = time.perf_counter()
 

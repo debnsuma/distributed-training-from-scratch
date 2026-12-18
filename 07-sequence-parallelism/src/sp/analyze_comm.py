@@ -19,7 +19,9 @@ dist.init_process_group("nccl")
 rank, world = dist.get_rank(), dist.get_world_size()
 
 
-# ---- part 1: count every collective in one training step ----
+# ============================================================
+# Part 1: count every collective in one training step
+# ============================================================
 # A ring all-reduce over X elements makes each rank send 2 (N-1)/N X of them.
 # A reduce-scatter or an all-gather over X elements makes each rank send (N-1)/N X.
 RING = {"all-reduce": 2, "reduce-scatter": 1, "all-gather": 1, "shared gradients": 2}
@@ -38,7 +40,9 @@ def one_step(strategy):
 counted = {"tp": one_step(vanilla_tp), "sp": one_step(tp_sp)}
 
 
-# ---- part 2: time the three collectives on one block-output-sized tensor ----
+# ============================================================
+# Part 2: time the three collectives on one block-output-sized tensor
+# ============================================================
 def milliseconds(work):
     for _ in range(WARMUP):
         work()

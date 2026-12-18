@@ -57,7 +57,9 @@ def timed(batch, tokens, repeats=3):
 result = {"name": name, "tp": TP, "replicas": replicas, "gpus": world,
           "params_b": parameters() / 1e9, "card_gb": gb(torch.cuda.get_device_properties(0).total_memory)}
 
-# ---- 1. does it load? ----
+# ============================================================
+# 1. does it load?
+# ============================================================
 try:
     model = Model(TP)
 except torch.OutOfMemoryError:
@@ -69,14 +71,20 @@ weights = gb(torch.cuda.memory_allocated())
 free = result["card_gb"] - weights
 result |= {"weights_gb": weights, "free_gb": free}
 
-# ---- 2. how long does one request wait for its first token? ----
+# ============================================================
+# 2. how long does one request wait for its first token?
+# ============================================================
 result["first_token_ms"] = 1000 * timed(1, PROMPT)
 
-# ---- 3. how many tokens per second, with every replica busy? ----
+# ============================================================
+# 3. how many tokens per second, with every replica busy?
+# ============================================================
 seconds = timed(4, PROMPT)
 result["tokens_per_s"] = replicas * 4 * PROMPT / seconds
 
-# ---- 4. can it hold a real serving load? reserve the KV cache first, with no collective in flight ----
+# ============================================================
+# 4. can it hold a real serving load? reserve the KV cache first, with no collective in flight
+# ============================================================
 need = cache_gb(BIG_BATCH, BIG_PROMPT, TP)
 fits = torch.tensor([float(need + HEADROOM_GB <= free)], device="cuda")
 dist.all_reduce(fits, op=dist.ReduceOp.MIN)

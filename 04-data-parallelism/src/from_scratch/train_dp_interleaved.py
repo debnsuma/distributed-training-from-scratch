@@ -96,7 +96,9 @@ def main():
             out = model(x_local)
             loss = loss_fn(out, y_local)
 
-            # === INTERLEAVED: backward fires async AllReduce per layer via hooks ===
+            # ============================================================
+            # INTERLEAVED: backward fires async AllReduce per layer via hooks
+            # ============================================================
             loss.backward()
 
             # Wait for all async AllReduces to complete

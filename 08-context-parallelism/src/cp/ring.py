@@ -16,7 +16,9 @@ name = f"ring-{world}-{tokens}-{layout}"
 result = {"mode": "ring", "gpus": world, "tokens": tokens, "layout": layout,
           "scores": [mine, mine], "score_gb": cp.score_gb(mine, mine)}
 
-# ---- ask before allocating: the largest thing is one block of scores ----
+# ============================================================
+# Ask before allocating: the largest thing is one block of scores
+# ============================================================
 if not cp.everyone_fits(mine, mine):
     cp.report(name, {**result, "status": "does not fit"},
               f"ring on {world} GPUs, {tokens:,} tokens: a {mine:,} x {mine:,} score block does not fit")
